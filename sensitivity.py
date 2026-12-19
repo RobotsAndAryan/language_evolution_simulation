@@ -288,12 +288,12 @@ def run_all_sensitivity_sweeps(n_seeds: int = 50) -> dict[str, Any]:
 
     # Tornado dominance table (normalized span in share f_B and similarity S_AB)
     tornado = [
-        {"parameter": "Volatility (a)", "delta_minority_share": _swing(va["rows"], "minority_share_ci95"), "delta_sim_ab": _swing(va["rows"], "sim_ab_ci95")},
+        {"parameter": "Exponent (a)", "delta_minority_share": _swing(va["rows"], "minority_share_ci95"), "delta_sim_ab": _swing(va["rows"], "sim_ab_ci95")},
         {"parameter": "Prestige (s_A)", "delta_minority_share": _swing(ps["rows"], "minority_share_ci95"), "delta_sim_ab": _swing(ps["rows"], "sim_ab_ci95")},
         {"parameter": "Contact (c)", "delta_minority_share": _swing(cc["rows"], "minority_share_ci95"), "delta_sim_ab": _swing(cc["rows"], "sim_ab_ci95")},
         {"parameter": "Dimension (d)", "delta_minority_share": 0.0, "delta_sim_ab": _swing(dd["rows"], "iso_2000yr_ci95")},
         {
-            "parameter": "Roman Scale\n(DS-17)",
+            "parameter": "Roman pop. scale",
             "delta_minority_share": 0.0,
             "delta_sim_ab": float(max(r["Rome-Dacia"]["mean"] for r in re["rows"]) - min(r["Rome-Dacia"]["mean"] for r in re["rows"])),
         },

@@ -752,7 +752,7 @@ def run_case1_single_branching(n_seeds: int = 50) -> dict[str, Any]:
 
     branch_counts = []
     b1_sims = []
-    rep_sim = _build(92).run(total_years=2000.0, dt=25.0)
+    rep_sim = _build(75).run(total_years=2000.0, dt=25.0)
     b1_trajs = np.full((n_seeds, 81), np.nan, dtype=float)
     b2_trajs = np.full((n_seeds, 81), np.nan, dtype=float)
 
@@ -776,7 +776,7 @@ def run_case1_single_branching(n_seeds: int = 50) -> dict[str, Any]:
         "final_b1_sim_ci95": compute_ci95(b1_sims),
         "b1_traj_mean": b1_mean,
         "b1_traj_sd": b1_sd,
-        "rep_seed": 92,
+        "rep_seed": 75,
         "rep_times": rep_sim.times,
         "rep_names": rep_sim.names,
         "rep_pop_history": [p.tolist() for p in rep_sim.pop_history],
@@ -1107,11 +1107,12 @@ def run_case4_contact_borrowing(n_seeds: int = 50) -> dict[str, Any]:
         sim_ab_mat[s, :] = [float(S[0, 1]) for S in sim.sim_history]
         iso_ab_mat[s, :] = [float(S[0, 1]) for S in iso.sim_history]
 
-    rep = _build(16, c_ab=0.00425).run(total_years=2000.0, dt=25.0)
+    rep = _build(28, c_ab=0.00425).run(total_years=2000.0, dt=25.0)
     final_ci = compute_ci95(sim_ab_mat[:, -1])
     iso_ci = compute_ci95(iso_ab_mat[:, -1])
     return {
         "n_seeds": int(n_seeds),
+        "rep_seed": 28,
         "c_ab": 0.00425,
         "target_eng_fra": float(target_ef),
         "years": [25.0 * k for k in range(81)],
