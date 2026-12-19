@@ -878,7 +878,7 @@
         "delta_sim_ab": 0.43978690236264373
       },
       {
-        "parameter": "Volatility (a)",
+        "parameter": "Exponent (a)",
         "delta_minority_share": 0.307612932409319,
         "delta_sim_ab": 0.043097984829219504
       },
@@ -888,7 +888,7 @@
         "delta_sim_ab": 0.014967251449799102
       },
       {
-        "parameter": "Roman Scale\n(DS-17)",
+        "parameter": "Roman pop. scale",
         "delta_minority_share": 0.0,
         "delta_sim_ab": 0.005938302734007528
       }
