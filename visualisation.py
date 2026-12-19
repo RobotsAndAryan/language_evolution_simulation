@@ -21,6 +21,7 @@ from typing import Any
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
 from matplotlib.ticker import FuncFormatter
 import numpy as np
 
@@ -836,11 +837,26 @@ def plot_fig6_anomalies(anom: dict[str, Any], out_path: Path) -> None:
         cols = [TEAL if sp == "cal" else (ORANGE if sp == "holdout" else CRIMSON) for sp in wr["splits"]]
         ax.axhline(0.0, color=SLATE_DARK, ls="--", lw=1.0)
         ax.bar(wyrs, res_pp, width=6.5, color=cols, alpha=0.88)
-        ax.bar([], [], color=TEAL, label="Calibration (1891–1951)")
-        ax.bar([], [], color=ORANGE, label="Holdout (1961–1981)")
-        ax.bar([], [], color=CRIMSON, label="Post-1981 policy era")
-        ax.annotate("COVID-19\nschool dip", xy=(2021, res_pp[-1]), xytext=(1978, res_pp[-1] - 1.8 if res_pp[-1] < 0 else res_pp[-1] + 1.2),
-                    arrowprops=dict(arrowstyle="->", color=SLATE_DARK, lw=0.9), fontsize=7.5)
+        y_lo = min(-11.8, float(np.min(res_pp)) - 2.6)
+        y_hi = max(4.2, float(np.max(res_pp)) + 2.0)
+        ax.set_ylim(y_lo, y_hi)
+        ax.annotate(
+            "COVID-19\nschool dip",
+            xy=(2021, float(res_pp[-1])),
+            xytext=(1998, y_lo + 1.0),
+            ha="center",
+            va="center",
+            arrowprops=dict(arrowstyle="->", color=SLATE_DARK, lw=0.95),
+            fontsize=7.5,
+            color=SLATE_DARK,
+        )
+        legend_handles = [
+            Patch(facecolor=TEAL, alpha=0.88, label="Calibration (1891–1951)"),
+            Patch(facecolor=ORANGE, alpha=0.88, label="Holdout (1961–1981)"),
+            Patch(facecolor=CRIMSON, alpha=0.88, label="Post-1981 policy era"),
+        ]
+    else:
+        legend_handles = []
     ind = anom["india_bilingualism_gap"]
     ax.text(0.03, 0.06,
             f"DS-01 India C-17 English gap:\nL1 = {ind['english_l1_speakers']/1e6:.2f}M vs. Total = {ind['english_total_l1_l2_l3_speakers']/1e6:.1f}M ({ind['english_l2_l3_share_pct']:.1f}% L2/L3)",
@@ -849,7 +865,8 @@ def plot_fig6_anomalies(anom: dict[str, Any], out_path: Path) -> None:
     ax.set_title("(d) Post-Policy Residuals (Wales, Const. s) & L1/L2 Gap", fontsize=10.6, fontweight="bold", color=SLATE_DARK)
     ax.set_xlabel("Census Year", fontsize=9.2, color=SLATE)
     ax.set_ylabel("Residual (Sim − Obs, pp)", fontsize=9.2, color=SLATE)
-    ax.legend(fontsize=7.6, loc="upper left", facecolor="white", edgecolor=GRID)
+    if legend_handles:
+        ax.legend(handles=legend_handles, fontsize=7.6, loc="upper right", facecolor="white", edgecolor=GRID)
 
     fig.subplots_adjust(left=0.065, right=0.975, top=0.895, bottom=0.085, wspace=0.22, hspace=0.33)
     fig.savefig(out_path)
