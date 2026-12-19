@@ -1,0 +1,86 @@
+{
+  "metadata": {
+    "description": "Pre-industrial vital rates, ancient regional population envelopes, and historical shock priors linked to language_validation_datasets.xlsx",
+    "category_separation": "Category A = directly recorded / published demographic priors; Category C = unrecorded ancient C_ij and m tested via sensitivity sweeps"
+  },
+  "wrigley_schofield_vital_rates": {
+    "dataset_id": "DS-10",
+    "source": "Wrigley & Schofield (1981) 404 English parish registers (1541-1871)",
+    "baseline_death_rate_per_yr": 0.035,
+    "empirical_cbr_range_per_yr": [0.030, 0.035],
+    "empirical_cdr_range_per_yr": [0.026, 0.030],
+    "plague_crisis_cdr_range_per_yr": [0.045, 0.050],
+    "typical_preindustrial_net_growth_range_per_yr": [0.0002, 0.0006]
+  },
+  "human_mortality_database_shocks": {
+    "dataset_id": "DS-20",
+    "source": "Human Mortality Database (1751-2024)",
+    "shock_templates": [
+      {
+        "name": "Justinianic Plague",
+        "start_year": 541,
+        "end_year": 549,
+        "d_spike": 0.048
+      },
+      {
+        "name": "Black Death",
+        "start_year": 1346,
+        "end_year": 1353,
+        "d_spike": 0.050
+      },
+      {
+        "name": "1918 Influenza Analog",
+        "duration_years": 2,
+        "d_spike": 0.046
+      }
+    ]
+  },
+  "roman_regional_envelopes": {
+    "dataset_id": "DS-17",
+    "source": "OxREP Cities + Frier / Scheidel (low-count) / Harper (high-count) Roman demography",
+    "aurelian_dacia_withdrawal_year_ce": 271,
+    "low_count_scheidel": {
+      "Rome": 7000000.0,
+      "Gaul": 5750000.0,
+      "Dacia": 800000.0
+    },
+    "mid_provincial_baseline": {
+      "Rome": 2200000.0,
+      "Gaul": 1900000.0,
+      "Dacia": 1400000.0
+    },
+    "high_count_harper": {
+      "Rome": 14000000.0,
+      "Gaul": 12000000.0,
+      "Dacia": 1200000.0
+    }
+  },
+  "south_asia_priors": {
+    "dataset_id": "DS-05",
+    "source": "Dyson (2018) / Maddison 2023 / HYDE 3.3",
+    "population_anchors": {
+      "1595": 100000000,
+      "1800": 125000000,
+      "1871": 255000000
+    },
+    "influenza_1918_excess_deaths_millions": [12.0, 13.0]
+  },
+  "india_bilingualism_gap": {
+    "dataset_id": "DS-01",
+    "source": "Census of India 2011 Tables C-16 & C-17",
+    "english_l1_speakers": 259678,
+    "english_total_l1_l2_l3_speakers": 128500000,
+    "english_l2_l3_share_pct": 99.8,
+    "hindi_macro_l1_pct": 43.63,
+    "hindi_strict_l1_pct": 26.6,
+    "total_population_2011": 1210854977
+  },
+  "pakistan_strict_punjabi_note": {
+    "dataset_id": "DS-02",
+    "source": "Pakistan Bureau of Statistics (1981-2023)",
+    "years": [1981, 1998, 2017, 2023],
+    "punjabi_strict_pct": [48.17, 44.15, 38.78, 36.98],
+    "saraiki_pct": [9.54, 10.53, 12.19, 12.00],
+    "urdu_pct": [7.60, 7.57, 7.08, 9.25]
+  }
+}

@@ -1,0 +1,5 @@
+branch,n_pairs,r10,rho_25yr,loss_10yr_pct,source_pairs,notes
+Romance,3,0.002500,0.993762,0.25,"Latin->Italian, Spanish, French","CLDF Latin non-loan overlaps: ita=0.6353, spa=0.6353, fra=0.6059, por=0.6176, ron=0.6000"
+English,1,0.003600,0.991024,0.36,Old English->English,CLDF Old English->English non-loan overlap: 0.6824 over ~1050 yrs
+Indo-Aryan,9,0.003800,0.990527,0.38,Early Vedic->Pali/Hindi/Urdu/Bengali/Marathi/Punjabi; Pali->Hindi/Bengali/Marathi,"CLDF Vedic non-loan overlaps: pli=0.7305, hin=0.2874, urd=0.2695, ben=0.2874, mar=0.3054, pan=0.2994"
+Overall IE-CoR,13,0.003500,0.991273,0.35,All 13 dated ancestor-descendant pairs,"Mean r10 across Romance (3), English (1), and Indo-Aryan (9) pairs"
