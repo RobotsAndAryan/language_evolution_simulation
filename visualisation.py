@@ -709,6 +709,7 @@ def plot_fig5_sensitivity(sens: dict[str, Any], out_path: Path) -> None:
     ax2.yaxis.set_major_formatter(FuncFormatter(_fmt_pct))
     ax2.tick_params(colors="C0")
     ax.set_title("Contact Strength c")
+    ax.set_xticks([0.0, 0.005, 0.010, 0.015, 0.020])
     ax.set_xlabel("Contact rate c (yr^-1)")
     ax.set_ylabel("Final similarity S_AB", color="C1")
     ax2.set_ylabel("Minority share f_B", color="C0")
