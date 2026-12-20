@@ -1,6 +1,54 @@
+# Python bytecode, caches, and environments
 __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 .venv/
+venv/
+env/
+.env
+*.egg-info/
+dist/
+build/
+.ipynb_checkpoints/
+
+# Downloaded raw dataset caches
 data/_iecor_raw_cache/
+
+# Local report/reference PDFs and LaTeX build outputs
+*.pdf
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+# Early prototype scripts and scratch outputs (repo root only)
+/try.py
+/calibrate_params.py
+/calibration_results.json
+/dataset_benchmarks.json
+/plot_single_step.py
+/single_step_evolution.png
+
+# OS, editor, and Office temporary/lock files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+~$*.xlsx
+~$*.docx
+~$*.pptx
+.~lock.*
