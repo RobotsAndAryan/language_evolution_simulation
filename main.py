@@ -25,6 +25,20 @@ RESULTS_DIR = ROOT / "results"
 FIGURES_DIR = ROOT / "figures"
 
 
+def _fmt_p(p: float | None) -> str:
+    if p is None:
+        return "n/a (det.)"
+    if p >= 1e-3:
+        return f"{p:.4f}"
+    return f"{p:.2e}"
+
+
+def _fmt_t(t_val: float | None) -> str:
+    if t_val is None:
+        return "n/a (det.)"
+    return f"{t_val:+.2f}"
+
+
 def _build_table2_rows(
     verif: dict[str, Any],
     val: dict[str, Any],
@@ -40,6 +54,11 @@ def _build_table2_rows(
     abl = val["census_ablations"]
     p5 = val["protocol_test5_coupling"]
     s4 = val["swiss_4lang"]
+    ht = val["hypothesis_tests"]
+    c4a_t = c4["paired_ttest_coupled_vs_no_contact"]
+    pool_0 = ht["case4b_pooled_5series"]["coupled_vs_no_switch"]
+    pool_u = ht["case4b_pooled_5series"]["coupled_vs_uncoupled"]
+    p5_t = p5["paired_ttest_4pair_mean_coupled_vs_uncoupled"]
 
     va_rows = sens["volatility_a"]["rows"]
     cc_rows = sens["contact_c"]["rows"]
@@ -90,7 +109,10 @@ def _build_table2_rows(
             "experiment": "Case 4a: Contact borrowing",
             "setting": "S0 = 0, a = 1.15, c = 0.00425, rho = 0.9910",
             "metric": f"S_AB = {c4['final_ci95']['mean']:.3f} vs EN-FR {c4['target_eng_fra']:.3f}",
-            "outcome": f"Difference = {c4['abs_err_vs_eng_fra']:.3f}; far above isolated floor ({c4['isolated_floor_ci95']['mean']:.3f})",
+            "outcome": (
+                f"Diff = {c4['abs_err_vs_eng_fra']:.3f}; vs c = 0 ({c4['isolated_floor_ci95']['mean']:.3f}) "
+                f"t({c4a_t['df']}) = {_fmt_t(c4a_t['t_stat'])}, p = {_fmt_p(c4a_t['p_val'])}"
+            ),
         },
     ]
 
@@ -102,17 +124,37 @@ def _build_table2_rows(
         ("pakistan_punjabi_urdu", "Pakistan PBS census (1951-2023)"),
     ):
         v = abl[cname]["variants"]["coupled"]
+        vu = abl[cname]["variants"]["uncoupled"]
+        v0 = abl[cname]["variants"]["no_switching"]
         hm = v["holdout_metrics"]
         f = v["fit"]
+        t0 = abl[cname]["paired_ttest_coupled_vs_no_switch"]
+        tu = abl[cname]["paired_ttest_coupled_vs_uncoupled"]
         rows.append({
             "experiment": label,
             "setting": f"a = {f['a']:.2f}, s_A = {f['s_a']:.2f}, c = {f['c']:.3f}",
-            "metric": f"Held-out RMSE = {hm['rmse_share_pp']:.2f} pp, MAE = {hm['mae_share_pp']:.2f} pp",
+            "metric": (
+                f"Held-out RMSE = {hm['rmse_share_pp']:.2f} pp "
+                f"(uncoupled {vu['holdout_metrics']['rmse_share_pp']:.2f}, c=0 {v0['holdout_metrics']['rmse_share_pp']:.2f})"
+            ),
             "outcome": (
-                f"Wrong regime = {v['opposite_regime_benchmark']['holdout_rmse_pp']:.2f} pp; "
-                f"vs c = 0 p = {abl[cname]['paired_ttest_coupled_vs_no_switch']['p_val']:.1e}"
+                f"Wrong a = {v['opposite_regime_benchmark']['holdout_rmse_pp']:.2f} pp; "
+                f"vs c = 0 p = {_fmt_p(t0['p_val'])}; vs uncoupled p = {_fmt_p(tu['p_val'])}"
             ),
         })
+
+    rows.append({
+        "experiment": "Case 4b: Pooled 5-series paired t-tests",
+        "setting": f"N = {ht['n_seeds']} matched seeds (df = {ht['df']})",
+        "metric": (
+            f"Mean RMSE {pool_0['mean_coupled']:.2f} pp vs c = 0 ({pool_0['mean_baseline']:.2f}) "
+            f"and gamma = 1 ({pool_u['mean_baseline']:.2f})"
+        ),
+        "outcome": (
+            f"vs c = 0 t = {_fmt_t(pool_0['t_stat'])}, p = {_fmt_p(pool_0['p_val'])}; "
+            f"vs uncoupled t = {_fmt_t(pool_u['t_stat'])}, p = {_fmt_p(pool_u['p_val'])}"
+        ),
+    })
 
     rom_ok = all(r["rank_preserved"] for r in rom_env_rows)
     rom_min_rmse = min(r["rmse"] for r in rom_env_rows)
@@ -132,7 +174,7 @@ def _build_table2_rows(
                 f"1 + S_AB = {p5['mean_holdout_rmse_coupled_pp']:.2f} pp "
                 f"vs gamma = 1: {p5['mean_holdout_rmse_uncoupled_pp']:.2f} pp"
             ),
-            "outcome": f"Similarity coupling lowers mean error: {p5['coupled_improves_mean_lopo']}",
+            "outcome": f"Lowers mean error: {p5['coupled_improves_mean_lopo']}; vs uncoupled p = {_fmt_p(p5_t['p_val'])}",
         },
         {
             "experiment": "Case 5: Historical shock events",
@@ -228,6 +270,23 @@ def _write_table2_and_summary(
     abl = val["census_ablations"]
     p5 = val["protocol_test5_coupling"]
     s4 = val["swiss_4lang"]
+    ht = val["hypothesis_tests"]
+    c4a_t = ht["case4a_contact_vs_isolated"]
+    pool_0 = ht["case4b_pooled_5series"]["coupled_vs_no_switch"]
+    pool_u = ht["case4b_pooled_5series"]["coupled_vs_uncoupled"]
+    p5_t = ht["case4b_cross_pair_4pair_mean"]
+    ht_md_rows = [
+        "| Comparison | Mean diff (coupled - base) | t(49) | Exact p | Holm p |",
+        "|---|---:|---:|---:|---:|",
+        f"| Case 4a: contact vs c = 0 (S_AB) | {c4a_t['mean_diff']:+.4f} | {_fmt_t(c4a_t['t_stat'])} | {_fmt_p(c4a_t['p_val'])} | - |",
+    ]
+    for ck, clbl in (("wales_welsh_english", "ONS Wales"), ("sutherland_gaelic_english", "Sutherland Gaelic"), ("canada_french_english", "Statistics Canada"), ("switzerland_french_german", "Swiss BFS"), ("pakistan_punjabi_urdu", "Pakistan PBS")):
+        for key, blbl in (("paired_ttest_coupled_vs_no_switch", "c = 0"), ("paired_ttest_coupled_vs_uncoupled", "uncoupled")):
+            tt = abl[ck][key]
+            ht_md_rows.append(f"| {clbl}: coupled vs {blbl} (pp) | {tt['mean_diff_pp']:+.4f} | {_fmt_t(tt['t_stat'])} | {_fmt_p(tt['p_val'])} | {_fmt_p(tt['p_val_holm'])} |")
+    ht_md_rows.append(f"| Pooled 5 series: coupled vs c = 0 (pp) | {pool_0['mean_diff_pp']:+.4f} | {_fmt_t(pool_0['t_stat'])} | {_fmt_p(pool_0['p_val'])} | - |")
+    ht_md_rows.append(f"| Pooled 5 series: coupled vs uncoupled (pp) | {pool_u['mean_diff_pp']:+.4f} | {_fmt_t(pool_u['t_stat'])} | {_fmt_p(pool_u['p_val'])} | - |")
+    ht_md_rows.append(f"| Cross-pair 4-pair mean: coupled vs uncoupled (pp) | {p5_t['mean_diff_pp']:+.4f} | {_fmt_t(p5_t['t_stat'])} | {_fmt_p(p5_t['p_val'])} | - |")
     dim_rows = sens["dimension_d"]["rows"]
     ps_rows = sens["prestige_sA"]["rows"]
     va_rows = sens["volatility_a"]["rows"]
@@ -270,6 +329,12 @@ def _write_table2_and_summary(
         f"- **Case Study 3 — Sister-language networks (`figures/fig4c_case3_sister_network_romance.png`):** In the Rome-Gaul-Dacia run with the 271 CE Dacia trade cutoff, 50-seed averages match IE-CoR tightly (`Rome-Gaul = {rom['final_ci95']['Rome-Gaul']['mean']:.3f}`, `Rome-Dacia = {rom['final_ci95']['Rome-Dacia']['mean']:.3f}`, `Gaul-Dacia = {rom['final_ci95']['Gaul-Dacia']['mean']:.3f}`, `RMSE = {rom['rmse']:.4f}`), keeping the exact real ordering (`IT-FR > IT-RO > FR-RO`: `{rom['rank_order_preserved']}`). Across the five-language Indo-Aryan network (10 pairs), the model also preserves the IE-CoR ordering (`RMSE = {ia['rmse']:.4f}`, Spearman `r = {ia['spearman_r']:.3f}`).",
         f"- **Case Study 4a — Contact borrowing (`figures/fig4d_case4_contact_borrowing.png`):** Starting from two unrelated languages (`S_0 = 0`) with contact rate `c = {c4.get('c_ab', 0.00425):.5f}`, borrowing lifts the 50-seed average similarity up to `{c4['final_ci95']['mean']:.3f}`, right next to the real IE-CoR English-French target of `{c4['target_eng_fra']:.3f}` (difference `{c4['abs_err_vs_eng_fra']:.3f}`), while the isolated control stays near `{c4['isolated_floor_ci95']['mean']:.3f}`.",
         f"- **Case Study 4b — Modern census validation (`figures/fig4e_case4_census_holdout_validation.png`):** Fitting parameters only on each calibration period and forecasting the held-out test period gives low errors across all five series: ONS Wales `RMSE = {wales_c['holdout_metrics']['rmse_share_pp']:.2f} pp` (`a = {wales_c['fit']['a']:.2f}`), Sutherland Gaelic `{suth_c['holdout_metrics']['rmse_share_pp']:.2f} pp` (`a = {suth_c['fit']['a']:.2f}`), Statistics Canada `{can_c['holdout_metrics']['rmse_share_pp']:.2f} pp` (`a = {can_c['fit']['a']:.2f}`), Swiss BFS up to 2000 `{ch_c['holdout_metrics']['rmse_share_pp']:.2f} pp` (`a = {ch_c['fit']['a']:.2f}`), and Pakistan PBS `{pk_c['holdout_metrics']['rmse_share_pp']:.2f} pp` (`a = {pk_c['fit']['a']:.2f}`). Every pair beats the wrong-regime fit on held-out data and beats the `c = 0` no-switching baseline. All four Swiss national languages survived through 2000 (`RMSE = {s4['holdout_rmse_pp']:.2f} pp`). In the cross-pair similarity check across Galicia, Wales, Canada, and Finland, linking `1 + S_AB` reduced mean held-out error from `{p5['mean_holdout_rmse_uncoupled_pp']:.2f} pp` to `{p5['mean_holdout_rmse_coupled_pp']:.2f} pp`.",
+        "",
+        "### Section 3.2.4 (Section 3.3.4 in PDF) — Formal Hypothesis Tests",
+        f"To check that the differences between variants are real rather than down to random seeds, we ran two-sided paired `t`-tests across the `N = {ht['n_seeds']}` matched seeds (`df = {ht['df']}`), comparing `c = 0` vs. coupled and uncoupled (`gamma = 1`) vs. coupled, with Holm-Bonferroni adjusted `p`-values across the five census series. In Case 4a, keeping contact on lifts final similarity well above `c = 0` (mean difference `{c4a_t['mean_diff']:+.4f}`, `t({c4a_t['df']}) = {_fmt_t(c4a_t['t_stat'])}`, `p = {_fmt_p(c4a_t['p_val'])}`). In the census runs, the `c = 0` and uncoupled speaker shares do not depend on `S_AB`, so they have zero spread across seeds and the test checks whether the 50 coupled RMSEs differ from each fixed baseline. Coupled beats `c = 0` on every series (pooled difference `{pool_0['mean_diff_pp']:+.2f} pp`, `t = {_fmt_t(pool_0['t_stat'])}`, `p = {_fmt_p(pool_0['p_val'])}`), whereas uncoupled beats coupled by a statistically significant but tiny gap (`{pool_u['mean_diff_pp']:+.3f} pp`, `t = {_fmt_t(pool_u['t_stat'])}`, `p = {_fmt_p(pool_u['p_val'])}`), since 3D word noise slightly shakes `1 + S_AB` while similarity barely moves over 40-150 years. In the four-pair cross-transfer test, coupled lowers the mean held-out error (`{p5_t['mean_diff_pp']:+.3f} pp`, `t = {_fmt_t(p5_t['t_stat'])}`, `p = {_fmt_p(p5_t['p_val'])}`). Galicia only spans 20 years (shorter than one 25-year word step), so its spread is zero and no `t`-statistic is defined.",
+        "",
+        *ht_md_rows,
+        "",
         f"- **Case Study 5 — Historical shock events (`figures/fig4f_case5_historical_shocks.png`):** The Justinianic plague (541-549 CE) and Black Death (1346-1353 CE) death-rate spikes leave the combined population `{c5['plague']['final_pop_drop_pct']:.1f}%` lower than the baseline run while reverting `d` cleanly afterwards (`{c5['plague']['d_reverted_ok']}`). Cutting trade at 271 CE drops similarity sharply compared to keeping trade open (`{c5['trade']['final_severance']:.3f}` vs `{c5['trade']['final_open']:.3f}`), whereas opening a new trade route at year 800 pulls similarity up to `{c5['trade']['final_new_route']:.3f}`. Allowing higher Welsh prestige after 1981 lowers post-1981 census error from `{c5['welsh_policy']['post_rmse_no_policy_pp']:.2f} pp` to `{c5['welsh_policy']['post_rmse_with_policy_pp']:.2f} pp`.",
         "",
         "## Section 3.3 Parameter Sensitivity Analysis",
@@ -312,7 +377,7 @@ def main(n_seeds: int = 50) -> None:
 
     print(f"[3/5] Running all 5 case studies and census holdout checks (N = {n_seeds} seeds)...")
     val = run_all_validations(n_seeds=n_seeds)
-    (RESULTS_DIR / "validation_metrics.json").write_text(json.dumps(val, indent=2), encoding="utf-8")
+    (RESULTS_DIR / "validation_metrics.json").write_text(json.dumps(val, indent=2, allow_nan=False), encoding="utf-8")
 
     print(f"[4/5] Running sensitivity sweeps and anomaly checks (N = {n_seeds} seeds)...")
     sens = run_all_sensitivity_sweeps(n_seeds=n_seeds)

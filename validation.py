@@ -327,6 +327,81 @@ def _evaluate_split_metrics(
     }
 
 
+def _paired_ttest_summary(
+    x: Sequence[float] | np.ndarray,
+    y: Sequence[float] | np.ndarray,
+    diff_key: str = "mean_diff",
+) -> dict[str, Any]:
+    """Two-sided paired t-test comparing ``x`` (coupled) vs. ``y`` (baseline) across matched seeds.
+
+    Guards against zero-variance catastrophic cancellation before calling
+    ``scipy.stats.ttest_rel`` and emits strict JSON-safe scalars (no NaN/Inf).
+    """
+    arr_x = np.asarray(x, dtype=float)
+    arr_y = np.asarray(y, dtype=float)
+    if arr_x.shape != arr_y.shape or arr_x.ndim != 1:
+        raise ValueError(
+            f"Paired t-test requires equal-length 1D arrays, got {arr_x.shape} and {arr_y.shape}."
+        )
+    n = int(arr_x.size)
+    df = max(1, n - 1)
+    d = arr_x - arr_y
+    mean_x = float(np.mean(arr_x))
+    mean_y = float(np.mean(arr_y))
+    mean_diff = float(np.mean(d))
+    sd_diff = float(np.std(d, ddof=1)) if n > 1 else 0.0
+    se_diff = sd_diff / math.sqrt(n) if n > 1 else 0.0
+    t_crit = float(stats.t.ppf(0.975, df=df)) if n > 1 else 0.0
+    ci95_diff = [float(mean_diff - t_crit * se_diff), float(mean_diff + t_crit * se_diff)]
+    baseline_det = bool(n <= 1 or float(np.std(arr_y, ddof=1)) <= 1e-12)
+
+    if n <= 1 or sd_diff <= 1e-12 * max(1.0, abs(mean_diff)):
+        det_zero_var = True
+        t_val: float | None = None
+        p_val: float | None = None
+        cohens_dz: float | None = None
+        sig_005 = False
+    else:
+        t_raw, p_raw = stats.ttest_rel(arr_x, arr_y)
+        det_zero_var = False
+        t_val = float(t_raw)
+        p_val = float(p_raw)
+        cohens_dz = float(mean_diff / sd_diff)
+        sig_005 = bool(p_val < 0.05)
+
+    return {
+        diff_key: mean_diff,
+        "sd_diff": sd_diff,
+        "ci95_diff": ci95_diff,
+        "mean_coupled": mean_x,
+        "mean_baseline": mean_y,
+        "n_seeds": n,
+        "df": df,
+        "t_stat": t_val,
+        "p_val": p_val,
+        "cohens_dz": cohens_dz,
+        "significant_005": sig_005,
+        "baseline_deterministic": baseline_det,
+        "deterministic_zero_variance": det_zero_var,
+    }
+
+
+def _holm_adjust(p_vals: Sequence[float | None]) -> list[float | None]:
+    """Holm-Bonferroni step-down adjusted p-values preserving input order."""
+    indexed = [(i, float(p)) for i, p in enumerate(p_vals) if p is not None]
+    out: list[float | None] = [None] * len(p_vals)
+    if not indexed:
+        return out
+    indexed.sort(key=lambda pair: pair[1])
+    m = len(indexed)
+    running_max = 0.0
+    for rank, (orig_idx, p) in enumerate(indexed):
+        adj = min(1.0, max(0.0, (m - rank) * p))
+        running_max = max(running_max, adj)
+        out[orig_idx] = float(running_max)
+    return out
+
+
 def _run_census_mc(
     rows: list[dict[str, Any]],
     c: float,
@@ -552,21 +627,14 @@ def run_ablation_suite(
         rm_u = np.array(variants["uncoupled"]["holdout_metrics"]["per_seed_rmse_pp"])
         rm_0 = np.array(variants["no_switching"]["holdout_metrics"]["per_seed_rmse_pp"])
 
-        t_c_vs_0, p_c_vs_0 = stats.ttest_rel(rm_c, rm_0)
-        t_c_vs_u, p_c_vs_u = stats.ttest_rel(rm_c, rm_u)
-
         by_case[cname] = {
             "variants": variants,
-            "paired_ttest_coupled_vs_no_switch": {
-                "mean_diff_pp": float(np.mean(rm_c - rm_0)),
-                "t_stat": float(t_c_vs_0) if np.isfinite(t_c_vs_0) else 0.0,
-                "p_val": float(p_c_vs_0) if np.isfinite(p_c_vs_0) else 1.0,
-            },
-            "paired_ttest_coupled_vs_uncoupled": {
-                "mean_diff_pp": float(np.mean(rm_c - rm_u)),
-                "t_stat": float(t_c_vs_u) if np.isfinite(t_c_vs_u) else 0.0,
-                "p_val": float(p_c_vs_u) if np.isfinite(p_c_vs_u) else 1.0,
-            },
+            "paired_ttest_coupled_vs_no_switch": _paired_ttest_summary(
+                rm_c, rm_0, diff_key="mean_diff_pp"
+            ),
+            "paired_ttest_coupled_vs_uncoupled": _paired_ttest_summary(
+                rm_c, rm_u, diff_key="mean_diff_pp"
+            ),
             "delta_aic_coupled_minus_uncoupled": float(
                 variants["coupled"]["fit"]["aic"] - variants["uncoupled"]["fit"]["aic"]
             ),
@@ -574,6 +642,19 @@ def run_ablation_suite(
                 variants["coupled"]["fit"]["aic"] - variants["no_switching"]["fit"]["aic"]
             ),
         }
+
+    # Holm-Bonferroni correction within each hypothesis family across the series
+    case_keys = list(by_case.keys())
+    adj_no_sw = _holm_adjust(
+        [by_case[k]["paired_ttest_coupled_vs_no_switch"]["p_val"] for k in case_keys]
+    )
+    adj_unc = _holm_adjust(
+        [by_case[k]["paired_ttest_coupled_vs_uncoupled"]["p_val"] for k in case_keys]
+    )
+    for k, p0_adj, pu_adj in zip(case_keys, adj_no_sw, adj_unc):
+        by_case[k]["paired_ttest_coupled_vs_no_switch"]["p_val_holm"] = p0_adj
+        by_case[k]["paired_ttest_coupled_vs_uncoupled"]["p_val_holm"] = pu_adj
+
     return by_case
 
 
@@ -596,6 +677,8 @@ def run_protocol_test5_coupling(n_seeds: int = 50) -> dict[str, Any]:
     starts = [(0.02, 0.30, 0.80), (0.03, 0.25, 1.15)]
 
     lopo_results: dict[str, Any] = {}
+    per_seed_c_list: list[np.ndarray] = []
+    per_seed_u_list: list[np.ndarray] = []
     for hold_name in panel_names:
         train_names = [n for n in panel_names if n != hold_name]
         entry: dict[str, Any] = {"s0_iecor": panel_rows[hold_name][0]["s0_iecor"]}
@@ -628,6 +711,13 @@ def run_protocol_test5_coupling(n_seeds: int = 50) -> dict[str, Any]:
             full_rmse_pp = float(100.0 * math.sqrt(float(np.mean((sim_s[1:] - obs_all[1:]) ** 2))))
             n_h = max(1, len(h_idxs))
             aic_h = float(n_h * math.log(max(mse_h, 1e-18)) + 6.0)
+
+            share_mat, _, _ = _run_census_mc(
+                all_h, cg, sg, ag, all_h[0]["s0_iecor"], rho, mode, n_seeds=n_seeds
+            )
+            sim_h = share_mat[:, h_idxs]
+            per_seed_rmse = 100.0 * np.sqrt(np.mean((sim_h - obs_h[None, :]) ** 2, axis=1))
+
             entry[mode] = {
                 "c_global": cg,
                 "s_a": sg,
@@ -636,7 +726,16 @@ def run_protocol_test5_coupling(n_seeds: int = 50) -> dict[str, Any]:
                 "full_series_rmse_pp": full_rmse_pp,
                 "holdout_aic": aic_h,
                 "train_mse": float(best.fun),
+                "mc_mean_holdout_rmse_pp": float(np.mean(per_seed_rmse)),
+                "per_seed_holdout_rmse_pp": per_seed_rmse.tolist(),
             }
+        rm_c = np.asarray(entry["coupled"]["per_seed_holdout_rmse_pp"], dtype=float)
+        rm_u = np.asarray(entry["uncoupled"]["per_seed_holdout_rmse_pp"], dtype=float)
+        per_seed_c_list.append(rm_c)
+        per_seed_u_list.append(rm_u)
+        entry["paired_ttest_coupled_vs_uncoupled"] = _paired_ttest_summary(
+            rm_c, rm_u, diff_key="mean_diff_pp"
+        )
         entry["delta_rmse_pp_coupled_minus_uncoupled"] = (
             entry["coupled"]["holdout_rmse_pp"] - entry["uncoupled"]["holdout_rmse_pp"]
         )
@@ -645,12 +744,20 @@ def run_protocol_test5_coupling(n_seeds: int = 50) -> dict[str, Any]:
         )
         lopo_results[hold_name] = entry
 
+    mean_c_seed = np.mean(np.stack(per_seed_c_list, axis=0), axis=0)
+    mean_u_seed = np.mean(np.stack(per_seed_u_list, axis=0), axis=0)
     mean_coupled = float(np.mean([v["coupled"]["holdout_rmse_pp"] for v in lopo_results.values()]))
     mean_uncoupled = float(np.mean([v["uncoupled"]["holdout_rmse_pp"] for v in lopo_results.values()]))
     return {
+        "n_seeds": int(n_seeds),
         "panels": lopo_results,
         "mean_holdout_rmse_coupled_pp": mean_coupled,
         "mean_holdout_rmse_uncoupled_pp": mean_uncoupled,
+        "mc_mean_holdout_rmse_coupled_pp": float(np.mean(mean_c_seed)),
+        "mc_mean_holdout_rmse_uncoupled_pp": float(np.mean(mean_u_seed)),
+        "paired_ttest_4pair_mean_coupled_vs_uncoupled": _paired_ttest_summary(
+            mean_c_seed, mean_u_seed, diff_key="mean_diff_pp"
+        ),
         "coupled_improves_mean_lopo": bool(mean_coupled <= mean_uncoupled),
     }
 
@@ -1110,6 +1217,9 @@ def run_case4_contact_borrowing(n_seeds: int = 50) -> dict[str, Any]:
     rep = _build(28, c_ab=0.00425).run(total_years=2000.0, dt=25.0)
     final_ci = compute_ci95(sim_ab_mat[:, -1])
     iso_ci = compute_ci95(iso_ab_mat[:, -1])
+    ttest_contact = _paired_ttest_summary(
+        sim_ab_mat[:, -1], iso_ab_mat[:, -1], diff_key="mean_diff"
+    )
     return {
         "n_seeds": int(n_seeds),
         "rep_seed": 28,
@@ -1122,6 +1232,7 @@ def run_case4_contact_borrowing(n_seeds: int = 50) -> dict[str, Any]:
         "iso_ab_mean": np.mean(iso_ab_mat, axis=0).tolist(),
         "final_ci95": final_ci,
         "isolated_floor_ci95": iso_ci,
+        "paired_ttest_coupled_vs_no_contact": ttest_contact,
         "abs_err_vs_eng_fra": float(abs(final_ci["mean"] - target_ef)),
         "rep_names": rep.names,
         "rep_pop_history": [p.tolist() for p in rep.pop_history],
@@ -1236,6 +1347,50 @@ def run_case5_historical_shocks(wales_result: dict[str, Any] | None = None) -> d
     }
 
 
+def summarize_hypothesis_tests(
+    ablations: dict[str, Any],
+    case4a: dict[str, Any],
+    p5: dict[str, Any],
+) -> dict[str, Any]:
+    """Consolidate all matched-seed paired t-tests for Section 3.2.4 / 3.3.4 and Table 2."""
+    case_keys = list(ablations.keys())
+    mat_c = np.array(
+        [ablations[k]["variants"]["coupled"]["holdout_metrics"]["per_seed_rmse_pp"] for k in case_keys],
+        dtype=float,
+    )
+    mat_u = np.array(
+        [ablations[k]["variants"]["uncoupled"]["holdout_metrics"]["per_seed_rmse_pp"] for k in case_keys],
+        dtype=float,
+    )
+    mat_0 = np.array(
+        [ablations[k]["variants"]["no_switching"]["holdout_metrics"]["per_seed_rmse_pp"] for k in case_keys],
+        dtype=float,
+    )
+    mean_c = np.mean(mat_c, axis=0)
+    mean_u = np.mean(mat_u, axis=0)
+    mean_0 = np.mean(mat_0, axis=0)
+    n_seeds = int(mat_c.shape[1])
+
+    per_series = {
+        k: {
+            "coupled_vs_no_switch": ablations[k]["paired_ttest_coupled_vs_no_switch"],
+            "coupled_vs_uncoupled": ablations[k]["paired_ttest_coupled_vs_uncoupled"],
+        }
+        for k in case_keys
+    }
+    return {
+        "n_seeds": n_seeds,
+        "df": max(1, n_seeds - 1),
+        "case4a_contact_vs_isolated": case4a["paired_ttest_coupled_vs_no_contact"],
+        "case4b_per_series": per_series,
+        "case4b_pooled_5series": {
+            "coupled_vs_no_switch": _paired_ttest_summary(mean_c, mean_0, diff_key="mean_diff_pp"),
+            "coupled_vs_uncoupled": _paired_ttest_summary(mean_c, mean_u, diff_key="mean_diff_pp"),
+        },
+        "case4b_cross_pair_4pair_mean": p5["paired_ttest_4pair_mean_coupled_vs_uncoupled"],
+    }
+
+
 def run_all_validations(n_seeds: int = 50) -> dict[str, Any]:
     """Run all 5 Case Studies, all 5 census ablations, Protocol Test 5, and Swiss 4-lang."""
     ablations = run_ablation_suite(n_seeds=n_seeds)
@@ -1247,6 +1402,7 @@ def run_all_validations(n_seeds: int = 50) -> dict[str, Any]:
     c3 = run_case3_sister_networks(n_seeds=n_seeds)
     c4 = run_case4_contact_borrowing(n_seeds=n_seeds)
     c5 = run_case5_historical_shocks(wales_result=wales_coupled)
+    htests = summarize_hypothesis_tests(ablations, c4, p5)
 
     return {
         "n_seeds": int(n_seeds),
@@ -1258,6 +1414,7 @@ def run_all_validations(n_seeds: int = 50) -> dict[str, Any]:
         "census_ablations": ablations,
         "protocol_test5_coupling": p5,
         "swiss_4lang": swiss4,
+        "hypothesis_tests": htests,
     }
 
 
@@ -1272,11 +1429,16 @@ if __name__ == "__main__":
           "RMSE:", f"{rom['rmse']:.4f}", "rank ok:", rom["rank_order_preserved"])
     ia = res["case3_sister_networks"]["indo_aryan"]
     print("Case 3 Indo-Aryan RMSE:", f"{ia['rmse']:.4f}", "Spearman r:", f"{ia['spearman_r']:.3f}")
+    c4a_t = res["case4_contact_borrowing"]["paired_ttest_coupled_vs_no_contact"]
     print("Case 4A Eng-Fra:", round(res["case4_contact_borrowing"]["final_ci95"]["mean"], 4),
-          "target:", round(res["case4_contact_borrowing"]["target_eng_fra"], 4))
+          "target:", round(res["case4_contact_borrowing"]["target_eng_fra"], 4),
+          f"vs c=0 p={c4a_t['p_val']:.2e}")
     for cname, ab in res["census_ablations"].items():
         v = ab["variants"]["coupled"]
+        t0 = ab["paired_ttest_coupled_vs_no_switch"]
+        tu = ab["paired_ttest_coupled_vs_uncoupled"]
         print(f"Census {cname:<26}: a={v['fit']['a']:.3f}, s_A={v['fit']['s_a']:.3f}, "
               f"cal_RMSE={v['cal_metrics']['rmse_share_pp']:.2f}pp, "
               f"hold_RMSE={v['holdout_metrics']['rmse_share_pp']:.2f}pp, "
-              f"dAIC(c-u)={ab['delta_aic_coupled_minus_uncoupled']:+.2f}")
+              f"dAIC(c-u)={ab['delta_aic_coupled_minus_uncoupled']:+.2f}, "
+              f"p(c vs 0)={t0['p_val']:.2e}, p(c vs u)={tu['p_val']:.2e}")

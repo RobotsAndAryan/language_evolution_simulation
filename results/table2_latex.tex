@@ -8,14 +8,15 @@ Case 1: Single language splitting & Proto 500k, c = 0, P\_split = 540k-660k & Me
 Case 2: Ancestor to descendant & Latin (2000 yr) and Vedic (3250 yr) & RMSE = 0.0213, Spearman r = 0.845 & Closely tracks Latin$\rightarrow$Romance and Vedic$\rightarrow$Pali$\rightarrow$modern IE-CoR values \\
 Case 3a: Rome, Gaul and Dacia & a = 0.58, 271 CE cutoff, rho = 0.9938 & RMSE = 0.0123, RG = 0.785 > RD = 0.626 > GD = 0.599 & Real IE-CoR ordering kept: True \\
 Case 3b: Indo-Aryan sisters & 5 languages, 1500 yr, rho = 0.9905 & RMSE = 0.0451, Spearman r = 0.879 & Contact links keep the 10-pair IE-CoR order \\
-Case 4a: Contact borrowing & S0 = 0, a = 1.15, c = 0.00425, rho = 0.9910 & S\_AB = 0.197 vs EN-FR 0.200 & Difference = 0.003; far above isolated floor (0.028) \\
-ONS Wales census (1891-1981) & a = 1.05, s\_A = 0.12, c = 0.022 & Held-out RMSE = 1.61 pp, MAE = 1.42 pp & Wrong regime = 2.87 pp; vs c = 0 p = 1.0e-106 \\
-Sutherland Gaelic census (1881-1971) & a = 1.30, s\_A = 0.12, c = 0.055 & Held-out RMSE = 2.44 pp, MAE = 2.12 pp & Wrong regime = 6.50 pp; vs c = 0 p = 3.1e-102 \\
-Statistics Canada census (1951-2021) & a = 0.91, s\_A = 0.37, c = 0.018 & Held-out RMSE = 0.42 pp, MAE = 0.36 pp & Wrong regime = 0.74 pp; vs c = 0 p = 6.7e-105 \\
-Swiss BFS census (1850-2000) & a = 0.95, s\_A = 0.45, c = 0.018 & Held-out RMSE = 2.27 pp, MAE = 1.89 pp & Wrong regime = 2.32 pp; vs c = 0 p = 4.1e-02 \\
-Pakistan PBS census (1951-2023) & a = 0.86, s\_A = 0.54, c = 0.013 & Held-out RMSE = 1.65 pp, MAE = 1.64 pp & Wrong regime = 2.08 pp; vs c = 0 p = 1.0e-148 \\
+Case 4a: Contact borrowing & S0 = 0, a = 1.15, c = 0.00425, rho = 0.9910 & S\_AB = 0.197 vs EN-FR 0.200 & Diff = 0.003; vs c = 0 (0.028) t(49) = +17.46, p = 1.13e-22 \\
+ONS Wales census (1891-1981) & a = 1.05, s\_A = 0.12, c = 0.022 & Held-out RMSE = 1.61 pp (uncoupled 1.47, c=0 32.20) & Wrong a = 2.87 pp; vs c = 0 p = 1.04e-106; vs uncoupled p = 1.96e-05 \\
+Sutherland Gaelic census (1881-1971) & a = 1.30, s\_A = 0.12, c = 0.055 & Held-out RMSE = 2.44 pp (uncoupled 1.92, c=0 55.88) & Wrong a = 6.50 pp; vs c = 0 p = 3.10e-102; vs uncoupled p = 2.13e-10 \\
+Statistics Canada census (1951-2021) & a = 0.91, s\_A = 0.37, c = 0.018 & Held-out RMSE = 0.42 pp (uncoupled 0.40, c=0 5.62) & Wrong a = 0.74 pp; vs c = 0 p = 6.68e-105; vs uncoupled p = 4.26e-04 \\
+Swiss BFS census (1850-2000) & a = 0.95, s\_A = 0.45, c = 0.018 & Held-out RMSE = 2.27 pp (uncoupled 2.24, c=0 2.28) & Wrong a = 2.32 pp; vs c = 0 p = 0.0411; vs uncoupled p = 1.73e-04 \\
+Pakistan PBS census (1951-2023) & a = 0.86, s\_A = 0.54, c = 0.013 & Held-out RMSE = 1.65 pp (uncoupled 1.65, c=0 4.89) & Wrong a = 2.08 pp; vs c = 0 p = 9.95e-149; vs uncoupled p = 0.0020 \\
+Case 4b: Pooled 5-series paired t-tests & N = 50 matched seeds (df = 49) & Mean RMSE 1.68 pp vs c = 0 (20.18) and gamma = 1 (1.54) & vs c = 0 t = -859.07, p = 4.97e-104; vs uncoupled t = +6.84, p = 1.18e-08 \\
 Swiss 4-language census (1850-2000) & DE, FR, IT, RM; a = 0.55 & Held-out RMSE = 3.51 pp & All 4 national languages survived: True \\
-Cross-pair similarity check & Galicia, Wales, Canada, Finland & 1 + S\_AB = 8.34 pp vs gamma = 1: 9.30 pp & Similarity coupling lowers mean error: True \\
+Cross-pair similarity check & Galicia, Wales, Canada, Finland & 1 + S\_AB = 8.34 pp vs gamma = 1: 9.30 pp & Lowers mean error: True; vs uncoupled p = 9.54e-85 \\
 Case 5: Historical shock events & Plagues, 271 CE cutoff, 1981 Welsh policy & Plague drop = 18.9\%, Welsh RMSE 7.75$\rightarrow$2.09 pp & Automatic reverts verified: True \\
 Sensitivity: Prestige s\_A & s\_A in [0.35, 0.75], s\_B = 1 - s\_A & f\_B range = 0.978 & Largest effect on final speaker share across sweeps \\
 Sensitivity: Volatility exponent a & a in [0.50, 1.60] & f\_B range = 0.308 & Clear switch from coexistence (a < 1) to minority loss (a > 1) \\

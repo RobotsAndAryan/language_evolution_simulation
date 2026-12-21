@@ -24,6 +24,27 @@ Before comparing against real datasets, we ran 50 seeded trials with no contact 
 - **Case Study 3 — Sister-language networks (`figures/fig4c_case3_sister_network_romance.png`):** In the Rome-Gaul-Dacia run with the 271 CE Dacia trade cutoff, 50-seed averages match IE-CoR tightly (`Rome-Gaul = 0.785`, `Rome-Dacia = 0.626`, `Gaul-Dacia = 0.599`, `RMSE = 0.0123`), keeping the exact real ordering (`IT-FR > IT-RO > FR-RO`: `True`). Across the five-language Indo-Aryan network (10 pairs), the model also preserves the IE-CoR ordering (`RMSE = 0.0451`, Spearman `r = 0.879`).
 - **Case Study 4a — Contact borrowing (`figures/fig4d_case4_contact_borrowing.png`):** Starting from two unrelated languages (`S_0 = 0`) with contact rate `c = 0.00425`, borrowing lifts the 50-seed average similarity up to `0.197`, right next to the real IE-CoR English-French target of `0.200` (difference `0.003`), while the isolated control stays near `0.028`.
 - **Case Study 4b — Modern census validation (`figures/fig4e_case4_census_holdout_validation.png`):** Fitting parameters only on each calibration period and forecasting the held-out test period gives low errors across all five series: ONS Wales `RMSE = 1.61 pp` (`a = 1.05`), Sutherland Gaelic `2.44 pp` (`a = 1.30`), Statistics Canada `0.42 pp` (`a = 0.91`), Swiss BFS up to 2000 `2.27 pp` (`a = 0.95`), and Pakistan PBS `1.65 pp` (`a = 0.86`). Every pair beats the wrong-regime fit on held-out data and beats the `c = 0` no-switching baseline. All four Swiss national languages survived through 2000 (`RMSE = 3.51 pp`). In the cross-pair similarity check across Galicia, Wales, Canada, and Finland, linking `1 + S_AB` reduced mean held-out error from `9.30 pp` to `8.34 pp`.
+
+### Section 3.2.4 (Section 3.3.4 in PDF) — Formal Hypothesis Tests
+To check that the differences between variants are real rather than down to random seeds, we ran two-sided paired `t`-tests across the `N = 50` matched seeds (`df = 49`), comparing `c = 0` vs. coupled and uncoupled (`gamma = 1`) vs. coupled, with Holm-Bonferroni adjusted `p`-values across the five census series. In Case 4a, keeping contact on lifts final similarity well above `c = 0` (mean difference `+0.1698`, `t(49) = +17.46`, `p = 1.13e-22`). In the census runs, the `c = 0` and uncoupled speaker shares do not depend on `S_AB`, so they have zero spread across seeds and the test checks whether the 50 coupled RMSEs differ from each fixed baseline. Coupled beats `c = 0` on every series (pooled difference `-18.49 pp`, `t = -859.07`, `p = 4.97e-104`), whereas uncoupled beats coupled by a statistically significant but tiny gap (`+0.147 pp`, `t = +6.84`, `p = 1.18e-08`), since 3D word noise slightly shakes `1 + S_AB` while similarity barely moves over 40-150 years. In the four-pair cross-transfer test, coupled lowers the mean held-out error (`-0.937 pp`, `t = -347.08`, `p = 9.54e-85`). Galicia only spans 20 years (shorter than one 25-year word step), so its spread is zero and no `t`-statistic is defined.
+
+| Comparison | Mean diff (coupled - base) | t(49) | Exact p | Holm p |
+|---|---:|---:|---:|---:|
+| Case 4a: contact vs c = 0 (S_AB) | +0.1698 | +17.46 | 1.13e-22 | - |
+| ONS Wales: coupled vs c = 0 (pp) | -30.5851 | -974.36 | 1.04e-106 | 4.16e-106 |
+| ONS Wales: coupled vs uncoupled (pp) | +0.1484 | +4.73 | 1.96e-05 | 7.83e-05 |
+| Sutherland Gaelic: coupled vs c = 0 (pp) | -53.4216 | -789.59 | 3.10e-102 | 6.20e-102 |
+| Sutherland Gaelic: coupled vs uncoupled (pp) | +0.5392 | +7.97 | 2.13e-10 | 1.06e-09 |
+| Statistics Canada: coupled vs c = 0 (pp) | -5.2000 | -894.99 | 6.68e-105 | 2.00e-104 |
+| Statistics Canada: coupled vs uncoupled (pp) | +0.0220 | +3.78 | 4.26e-04 | 8.52e-04 |
+| Swiss BFS: coupled vs c = 0 (pp) | -0.0129 | -2.10 | 0.0411 | 0.0411 |
+| Swiss BFS: coupled vs uncoupled (pp) | +0.0251 | +4.07 | 1.73e-04 | 5.20e-04 |
+| Pakistan PBS: coupled vs c = 0 (pp) | -3.2395 | -7018.70 | 9.95e-149 | 4.98e-148 |
+| Pakistan PBS: coupled vs uncoupled (pp) | +0.0015 | +3.27 | 0.0020 | 0.0020 |
+| Pooled 5 series: coupled vs c = 0 (pp) | -18.4918 | -859.07 | 4.97e-104 | - |
+| Pooled 5 series: coupled vs uncoupled (pp) | +0.1472 | +6.84 | 1.18e-08 | - |
+| Cross-pair 4-pair mean: coupled vs uncoupled (pp) | -0.9373 | -347.08 | 9.54e-85 | - |
+
 - **Case Study 5 — Historical shock events (`figures/fig4f_case5_historical_shocks.png`):** The Justinianic plague (541-549 CE) and Black Death (1346-1353 CE) death-rate spikes leave the combined population `18.9%` lower than the baseline run while reverting `d` cleanly afterwards (`True`). Cutting trade at 271 CE drops similarity sharply compared to keeping trade open (`0.322` vs `0.758`), whereas opening a new trade route at year 800 pulls similarity up to `0.804`. Allowing higher Welsh prestige after 1981 lowers post-1981 census error from `7.75 pp` to `2.09 pp`.
 
 ## Section 3.3 Parameter Sensitivity Analysis

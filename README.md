@@ -97,12 +97,12 @@ With the 271 CE trade cutoff, Rome–Gaul (0.785) stays closest, then Rome–Dac
 ### Case 4: contact borrowing
 ![Case 4 borrowing](figures/fig4d_case4_contact_borrowing.png)
 
-With a small contact rate, English and French settle at a similarity of 0.197 compared with the real 0.200, whereas an isolated pair would drop to about 0.028.
+With a small contact rate, English and French settle at a similarity of 0.197 compared with the real 0.200, whereas an isolated pair would drop to about 0.028 (paired t-test over 50 seeds, p = 1.13e-22).
 
 ### Case 4: census held-out tests
 ![Case 4 census](figures/fig4e_case4_census_holdout_validation.png)
 
-We calibrate on the early census points and forecast the later held-out ones. Errors are 1.61 pp (Wales), 2.44 pp (Sutherland Gaelic), 0.42 pp (Canada), 2.27 pp (Switzerland) and 1.65 pp (Pakistan). Every dataset does better than the opposite regime of `a`, and including `1 + S_ij` reduces the error on unseen pairs from 9.30 pp to 8.34 pp.
+We calibrate on the early census points and forecast the later held-out ones. Errors are 1.61 pp (Wales), 2.44 pp (Sutherland Gaelic), 0.42 pp (Canada), 2.27 pp (Switzerland) and 1.65 pp (Pakistan). Every dataset does better than the opposite regime of `a`, and including `1 + S_ij` reduces the error on unseen pairs from 9.30 pp to 8.34 pp (p = 9.54e-85). Paired t-tests over 50 seeds show every series beats `c = 0` (pooled p = 4.97e-104), but on single censuses `gamma = 1` is slightly better than `1 + S_ij` (pooled difference 0.15 pp, p = 1.18e-08).
 
 ### Case 5: historical shocks
 ![Case 5](figures/fig4f_case5_historical_shocks.png)
