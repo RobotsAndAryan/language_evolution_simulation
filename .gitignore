@@ -52,3 +52,7 @@ Desktop.ini
 ~$*.docx
 ~$*.pptx
 .~lock.*
+
+# Local interactive website (never tracked or pushed to GitHub)
+/web/
+.firebase/
