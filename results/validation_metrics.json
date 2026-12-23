@@ -9282,6 +9282,11 @@
               34.93855859626709,
               34.93855859626709
             ]
+          },
+          "naive_baselines": {
+            "first_cal_rmse_pp": 32.20373973185992,
+            "last_cal_rmse_pp": 7.572538046537571,
+            "linear_trend_rmse_pp": 2.899902284736429
           }
         },
         "uncoupled": {
@@ -9831,6 +9836,11 @@
               7.5449163764593585,
               7.5449163764593585
             ]
+          },
+          "naive_baselines": {
+            "first_cal_rmse_pp": 32.20373973185992,
+            "last_cal_rmse_pp": 7.572538046537571,
+            "linear_trend_rmse_pp": 2.899902284736429
           }
         },
         "coupled": {
@@ -10380,6 +10390,11 @@
               7.615322266382384,
               7.618935271220159
             ]
+          },
+          "naive_baselines": {
+            "first_cal_rmse_pp": 32.20373973185992,
+            "last_cal_rmse_pp": 7.572538046537571,
+            "linear_trend_rmse_pp": 2.899902284736429
           },
           "linear_a1_benchmark": {
             "c": 0.029512068306146083,
@@ -10962,7 +10977,12 @@
               55.87963910444566
             ]
           },
-          "post_policy_metrics": null
+          "post_policy_metrics": null,
+          "naive_baselines": {
+            "first_cal_rmse_pp": 55.87963910444566,
+            "last_cal_rmse_pp": 28.925327969720787,
+            "linear_trend_rmse_pp": 5.781717630552182
+          }
         },
         "uncoupled": {
           "case_name": "sutherland_gaelic_english",
@@ -11357,7 +11377,12 @@
               1.918885452186701
             ]
           },
-          "post_policy_metrics": null
+          "post_policy_metrics": null,
+          "naive_baselines": {
+            "first_cal_rmse_pp": 55.87963910444566,
+            "last_cal_rmse_pp": 28.925327969720787,
+            "linear_trend_rmse_pp": 5.781717630552182
+          }
         },
         "coupled": {
           "case_name": "sutherland_gaelic_english",
@@ -11753,6 +11778,11 @@
             ]
           },
           "post_policy_metrics": null,
+          "naive_baselines": {
+            "first_cal_rmse_pp": 55.87963910444566,
+            "last_cal_rmse_pp": 28.925327969720787,
+            "linear_trend_rmse_pp": 5.781717630552182
+          },
           "linear_a1_benchmark": {
             "c": 0.04191723324025261,
             "s_a": 0.1719904330146358,
@@ -12246,7 +12276,12 @@
               5.622444109497254
             ]
           },
-          "post_policy_metrics": null
+          "post_policy_metrics": null,
+          "naive_baselines": {
+            "first_cal_rmse_pp": 5.6224441094972395,
+            "last_cal_rmse_pp": 1.4601706445778793,
+            "linear_trend_rmse_pp": 0.8766509594729812
+          }
         },
         "uncoupled": {
           "case_name": "canada_french_english",
@@ -12681,7 +12716,12 @@
               0.40046466859291147
             ]
           },
-          "post_policy_metrics": null
+          "post_policy_metrics": null,
+          "naive_baselines": {
+            "first_cal_rmse_pp": 5.6224441094972395,
+            "last_cal_rmse_pp": 1.4601706445778793,
+            "linear_trend_rmse_pp": 0.8766509594729812
+          }
         },
         "coupled": {
           "case_name": "canada_french_english",
@@ -13117,6 +13157,11 @@
             ]
           },
           "post_policy_metrics": null,
+          "naive_baselines": {
+            "first_cal_rmse_pp": 5.6224441094972395,
+            "last_cal_rmse_pp": 1.4601706445778793,
+            "linear_trend_rmse_pp": 0.8766509594729812
+          },
           "linear_a1_benchmark": {
             "c": 0.016094909132263045,
             "s_a": 0.37055120292522564,
@@ -13650,7 +13695,12 @@
               2.282943912010424
             ]
           },
-          "post_policy_metrics": null
+          "post_policy_metrics": null,
+          "naive_baselines": {
+            "first_cal_rmse_pp": 2.2829439120104253,
+            "last_cal_rmse_pp": 1.7259242511827941,
+            "linear_trend_rmse_pp": 2.3748525103651437
+          }
         },
         "uncoupled": {
           "case_name": "switzerland_french_german",
@@ -14125,7 +14175,12 @@
               2.244932417048036
             ]
           },
-          "post_policy_metrics": null
+          "post_policy_metrics": null,
+          "naive_baselines": {
+            "first_cal_rmse_pp": 2.2829439120104253,
+            "last_cal_rmse_pp": 1.7259242511827941,
+            "linear_trend_rmse_pp": 2.3748525103651437
+          }
         },
         "coupled": {
           "case_name": "switzerland_french_german",
@@ -14601,6 +14656,11 @@
             ]
           },
           "post_policy_metrics": null,
+          "naive_baselines": {
+            "first_cal_rmse_pp": 2.2829439120104253,
+            "last_cal_rmse_pp": 1.7259242511827941,
+            "linear_trend_rmse_pp": 2.3748525103651437
+          },
           "linear_a1_benchmark": {
             "c": 0.007832458964032696,
             "s_a": 0.4140388575016922,
@@ -14994,7 +15054,12 @@
               4.891578657981979
             ]
           },
-          "post_policy_metrics": null
+          "post_policy_metrics": null,
+          "naive_baselines": {
+            "first_cal_rmse_pp": 4.8915786579819756,
+            "last_cal_rmse_pp": 2.6338393977947328,
+            "linear_trend_rmse_pp": 1.7258051240422017
+          }
         },
         "uncoupled": {
           "case_name": "pakistan_punjabi_urdu",
@@ -15329,7 +15394,12 @@
               1.6505481219012212
             ]
           },
-          "post_policy_metrics": null
+          "post_policy_metrics": null,
+          "naive_baselines": {
+            "first_cal_rmse_pp": 4.8915786579819756,
+            "last_cal_rmse_pp": 2.6338393977947328,
+            "linear_trend_rmse_pp": 1.7258051240422017
+          }
         },
         "coupled": {
           "case_name": "pakistan_punjabi_urdu",
@@ -15665,6 +15735,11 @@
             ]
           },
           "post_policy_metrics": null,
+          "naive_baselines": {
+            "first_cal_rmse_pp": 4.8915786579819756,
+            "last_cal_rmse_pp": 2.6338393977947328,
+            "linear_trend_rmse_pp": 1.7258051240422017
+          },
           "linear_a1_benchmark": {
             "c": 0.013695435744873696,
             "s_a": 0.6306821845555713,

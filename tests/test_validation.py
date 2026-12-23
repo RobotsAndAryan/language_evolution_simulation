@@ -33,6 +33,9 @@ def test_sutherland_extinction_holdout() -> None:
     assert res["fit"]["a"] > 1.0
     assert res["holdout_metrics"]["rmse_share_pp"] < 3.5
     assert res["holdout_metrics"]["rmse_share_pp"] < res["opposite_regime_benchmark"]["holdout_rmse_pp"]
+    assert "naive_baselines" in res
+    assert res["holdout_metrics"]["rmse_share_pp"] < res["naive_baselines"]["last_cal_rmse_pp"]
+    assert res["holdout_metrics"]["rmse_share_pp"] < res["naive_baselines"]["linear_trend_rmse_pp"]
 
 
 def test_canada_coexistence_holdout() -> None:
@@ -40,6 +43,9 @@ def test_canada_coexistence_holdout() -> None:
     assert res["fit"]["a"] < 1.0
     assert res["holdout_metrics"]["rmse_share_pp"] < 2.0
     assert res["holdout_metrics"]["rmse_share_pp"] < res["opposite_regime_benchmark"]["holdout_rmse_pp"]
+    assert "naive_baselines" in res
+    assert res["holdout_metrics"]["rmse_share_pp"] < res["naive_baselines"]["last_cal_rmse_pp"]
+    assert res["holdout_metrics"]["rmse_share_pp"] < res["naive_baselines"]["linear_trend_rmse_pp"]
 
 
 def test_protocol_test5_lopo_coupling() -> None:

@@ -63,6 +63,9 @@ def _build_table2_rows(
     va_rows = sens["volatility_a"]["rows"]
     cc_rows = sens["contact_c"]["rows"]
     ps_rows = sens["prestige_sA"]["rows"]
+    rr_rows = sens["retention_rho"]["rows"]
+    bl_rows = sens["borrowing_lam"]["rows"]
+    pb_rows = sens["pull_beta"]["rows"]
     dim_rows = sens["dimension_d"]["rows"]
     rom_env_rows = sens["roman_scale_envelope"]["rows"]
 
@@ -128,6 +131,7 @@ def _build_table2_rows(
         v0 = abl[cname]["variants"]["no_switching"]
         hm = v["holdout_metrics"]
         f = v["fit"]
+        nb = v.get("naive_baselines", {})
         t0 = abl[cname]["paired_ttest_coupled_vs_no_switch"]
         tu = abl[cname]["paired_ttest_coupled_vs_uncoupled"]
         rows.append({
@@ -135,7 +139,8 @@ def _build_table2_rows(
             "setting": f"a = {f['a']:.2f}, s_A = {f['s_a']:.2f}, c = {f['c']:.3f}",
             "metric": (
                 f"Held-out RMSE = {hm['rmse_share_pp']:.2f} pp "
-                f"(uncoupled {vu['holdout_metrics']['rmse_share_pp']:.2f}, c=0 {v0['holdout_metrics']['rmse_share_pp']:.2f})"
+                f"(last_cal {nb.get('last_cal_rmse_pp', 0.0):.2f}, lin {nb.get('linear_trend_rmse_pp', 0.0):.2f}, "
+                f"uncoupled {vu['holdout_metrics']['rmse_share_pp']:.2f}, c=0 {v0['holdout_metrics']['rmse_share_pp']:.2f})"
             ),
             "outcome": (
                 f"Wrong a = {v['opposite_regime_benchmark']['holdout_rmse_pp']:.2f} pp; "
@@ -202,6 +207,24 @@ def _build_table2_rows(
             "setting": "c in [0.000, 0.020] yr^-1",
             "metric": f"f_B range = {_span(cc_rows, 'minority_share_ci95'):.3f}, S_AB range = {_span(cc_rows, 'sim_ab_ci95'):.3f}",
             "outcome": "Drives both switching speed and how much vocabulary gets borrowed",
+        },
+        {
+            "experiment": "Sensitivity: Retention rate rho",
+            "setting": "rho in [0.985, 0.996]",
+            "metric": f"f_B range = {_span(rr_rows, 'minority_share_ci95'):.3f}, S_AB range = {_span(rr_rows, 'sim_ab_ci95'):.3f}",
+            "outcome": "Controls long-term drift decay and equilibrium similarity",
+        },
+        {
+            "experiment": "Sensitivity: Borrowing coefficient lambda",
+            "setting": "lambda in [0.000, 0.350]",
+            "metric": f"f_B range = {_span(bl_rows, 'minority_share_ci95'):.3f}, S_AB range = {_span(bl_rows, 'sim_ab_ci95'):.3f}",
+            "outcome": "Directly lifts cross-language similarity from unrelated starts",
+        },
+        {
+            "experiment": "Sensitivity: Gradual pull beta_pull",
+            "setting": "beta_pull in [0.000, 0.180]",
+            "metric": f"f_B range = {_span(pb_rows, 'minority_share_ci95'):.3f}, S_AB range = {_span(pb_rows, 'sim_ab_ci95'):.3f}",
+            "outcome": "Smoothly pulls word vectors together under sustained contact",
         },
         {
             "experiment": "Sensitivity: Vector dimension d",
@@ -328,7 +351,7 @@ def _write_table2_and_summary(
         f"- **Case Study 2 — Ancestor to descendant (`figures/fig4b_case2_ancestor_descendant_iecor.png`):** Over 2,000 years for Latin to modern Romance and 3,250 years for Early Vedic Sanskrit to Pali and modern Indo-Aryan, simulated similarity follows `rho^n` and agrees closely with real IE-CoR values (`RMSE = {c2['rmse']:.4f}`, Spearman `r = {c2['spearman_r']:.3f}`).",
         f"- **Case Study 3 — Sister-language networks (`figures/fig4c_case3_sister_network_romance.png`):** In the Rome-Gaul-Dacia run with the 271 CE Dacia trade cutoff, 50-seed averages match IE-CoR tightly (`Rome-Gaul = {rom['final_ci95']['Rome-Gaul']['mean']:.3f}`, `Rome-Dacia = {rom['final_ci95']['Rome-Dacia']['mean']:.3f}`, `Gaul-Dacia = {rom['final_ci95']['Gaul-Dacia']['mean']:.3f}`, `RMSE = {rom['rmse']:.4f}`), keeping the exact real ordering (`IT-FR > IT-RO > FR-RO`: `{rom['rank_order_preserved']}`). Across the five-language Indo-Aryan network (10 pairs), the model also preserves the IE-CoR ordering (`RMSE = {ia['rmse']:.4f}`, Spearman `r = {ia['spearman_r']:.3f}`).",
         f"- **Case Study 4a — Contact borrowing (`figures/fig4d_case4_contact_borrowing.png`):** Starting from two unrelated languages (`S_0 = 0`) with contact rate `c = {c4.get('c_ab', 0.00425):.5f}`, borrowing lifts the 50-seed average similarity up to `{c4['final_ci95']['mean']:.3f}`, right next to the real IE-CoR English-French target of `{c4['target_eng_fra']:.3f}` (difference `{c4['abs_err_vs_eng_fra']:.3f}`), while the isolated control stays near `{c4['isolated_floor_ci95']['mean']:.3f}`.",
-        f"- **Case Study 4b — Modern census validation (`figures/fig4e_case4_census_holdout_validation.png`):** Fitting parameters only on each calibration period and forecasting the held-out test period gives low errors across all five series: ONS Wales `RMSE = {wales_c['holdout_metrics']['rmse_share_pp']:.2f} pp` (`a = {wales_c['fit']['a']:.2f}`), Sutherland Gaelic `{suth_c['holdout_metrics']['rmse_share_pp']:.2f} pp` (`a = {suth_c['fit']['a']:.2f}`), Statistics Canada `{can_c['holdout_metrics']['rmse_share_pp']:.2f} pp` (`a = {can_c['fit']['a']:.2f}`), Swiss BFS up to 2000 `{ch_c['holdout_metrics']['rmse_share_pp']:.2f} pp` (`a = {ch_c['fit']['a']:.2f}`), and Pakistan PBS `{pk_c['holdout_metrics']['rmse_share_pp']:.2f} pp` (`a = {pk_c['fit']['a']:.2f}`). Every pair beats the wrong-regime fit on held-out data and beats the `c = 0` no-switching baseline. All four Swiss national languages survived through 2000 (`RMSE = {s4['holdout_rmse_pp']:.2f} pp`). In the cross-pair similarity check across Galicia, Wales, Canada, and Finland, linking `1 + S_AB` reduced mean held-out error from `{p5['mean_holdout_rmse_uncoupled_pp']:.2f} pp` to `{p5['mean_holdout_rmse_coupled_pp']:.2f} pp`.",
+        f"- **Case Study 4b — Modern census validation (`figures/fig4e_case4_census_holdout_validation.png`):** Fitting parameters only on each calibration period and forecasting the held-out test period gives low errors across all five series: ONS Wales `RMSE = {wales_c['holdout_metrics']['rmse_share_pp']:.2f} pp` (`a = {wales_c['fit']['a']:.2f}`; last_cal `{wales_c['naive_baselines']['last_cal_rmse_pp']:.2f}`, lin `{wales_c['naive_baselines']['linear_trend_rmse_pp']:.2f}`), Sutherland Gaelic `{suth_c['holdout_metrics']['rmse_share_pp']:.2f} pp` (`a = {suth_c['fit']['a']:.2f}`; last_cal `{suth_c['naive_baselines']['last_cal_rmse_pp']:.2f}`, lin `{suth_c['naive_baselines']['linear_trend_rmse_pp']:.2f}`), Statistics Canada `{can_c['holdout_metrics']['rmse_share_pp']:.2f} pp` (`a = {can_c['fit']['a']:.2f}`; last_cal `{can_c['naive_baselines']['last_cal_rmse_pp']:.2f}`, lin `{can_c['naive_baselines']['linear_trend_rmse_pp']:.2f}`), Swiss BFS up to 2000 `{ch_c['holdout_metrics']['rmse_share_pp']:.2f} pp` (`a = {ch_c['fit']['a']:.2f}`; last_cal `{ch_c['naive_baselines']['last_cal_rmse_pp']:.2f}`, lin `{ch_c['naive_baselines']['linear_trend_rmse_pp']:.2f}`), and Pakistan PBS `{pk_c['holdout_metrics']['rmse_share_pp']:.2f} pp` (`a = {pk_c['fit']['a']:.2f}`; last_cal `{pk_c['naive_baselines']['last_cal_rmse_pp']:.2f}`, lin `{pk_c['naive_baselines']['linear_trend_rmse_pp']:.2f}`). Every pair beats the wrong-regime fit on held-out data and beats the `c = 0` no-switching baseline; on 4 of 5 series it also beats both last-calibration-value persistence and OLS linear extrapolation. All four Swiss national languages survived through 2000 (`RMSE = {s4['holdout_rmse_pp']:.2f} pp`). In the cross-pair similarity check across Galicia, Wales, Canada, and Finland, linking `1 + S_AB` reduced mean held-out error from `{p5['mean_holdout_rmse_uncoupled_pp']:.2f} pp` to `{p5['mean_holdout_rmse_coupled_pp']:.2f} pp`.",
         "",
         "### Section 3.2.4 (Section 3.3.4 in PDF) — Formal Hypothesis Tests",
         f"To check that the differences between variants are real rather than down to random seeds, we ran two-sided paired `t`-tests across the `N = {ht['n_seeds']}` matched seeds (`df = {ht['df']}`), comparing `c = 0` vs. coupled and uncoupled (`gamma = 1`) vs. coupled, with Holm-Bonferroni adjusted `p`-values across the five census series. In Case 4a, keeping contact on lifts final similarity well above `c = 0` (mean difference `{c4a_t['mean_diff']:+.4f}`, `t({c4a_t['df']}) = {_fmt_t(c4a_t['t_stat'])}`, `p = {_fmt_p(c4a_t['p_val'])}`). In the census runs, the `c = 0` and uncoupled speaker shares do not depend on `S_AB`, so they have zero spread across seeds and the test checks whether the 50 coupled RMSEs differ from each fixed baseline. Coupled beats `c = 0` on every series (pooled difference `{pool_0['mean_diff_pp']:+.2f} pp`, `t = {_fmt_t(pool_0['t_stat'])}`, `p = {_fmt_p(pool_0['p_val'])}`), whereas uncoupled beats coupled by a statistically significant but tiny gap (`{pool_u['mean_diff_pp']:+.3f} pp`, `t = {_fmt_t(pool_u['t_stat'])}`, `p = {_fmt_p(pool_u['p_val'])}`), since 3D word noise slightly shakes `1 + S_AB` while similarity barely moves over 40-150 years. In the four-pair cross-transfer test, coupled lowers the mean held-out error (`{p5_t['mean_diff_pp']:+.3f} pp`, `t = {_fmt_t(p5_t['t_stat'])}`, `p = {_fmt_p(p5_t['p_val'])}`). Galicia only spans 20 years (shorter than one 25-year word step), so its spread is zero and no `t`-statistic is defined.",

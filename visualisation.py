@@ -29,10 +29,12 @@ def _setup_rc() -> None:
         "axes.grid": True,
         "grid.alpha": 0.3,
         "grid.linestyle": "--",
-        "font.size": 9.5,
-        "axes.titlesize": 10.5,
-        "axes.labelsize": 9.5,
-        "legend.fontsize": 8.0,
+        "font.size": 11.0,
+        "axes.titlesize": 11.8,
+        "axes.labelsize": 10.8,
+        "xtick.labelsize": 9.8,
+        "ytick.labelsize": 9.8,
+        "legend.fontsize": 8.8,
     })
 
 
@@ -165,10 +167,10 @@ def _draw_sphere_panel(
     ax.set_xlabel("x", labelpad=1)
     ax.set_ylabel("y", labelpad=1)
     ax.set_zlabel("z", labelpad=1)
-    ax.tick_params(labelsize=8.0, pad=0)
+    ax.tick_params(labelsize=8.8, pad=0)
     ax.set_box_aspect([1, 1, 1])
     ax.legend(
-        fontsize=7.6,
+        fontsize=8.5,
         ncol=3,
         loc="upper center",
         bbox_to_anchor=(0.5, -0.05),
@@ -200,7 +202,7 @@ def plot_fig3_verification(verif: dict[str, Any], out_path: Path) -> None:
     ax.set_xlabel("Time (years)")
     ax.set_ylabel("Average lexical similarity S_AB")
     ax.set_ylim(0.15, 1.03)
-    ax.legend(loc="lower left", fontsize=7.8)
+    ax.legend(loc="lower left", fontsize=8.8)
 
     ax = axes[1]
     r_mid = runs["d3_rho0.991276"]
@@ -216,7 +218,7 @@ def plot_fig3_verification(verif: dict[str, Any], out_path: Path) -> None:
     ax.set_xlabel("Time (years)")
     ax.set_ylabel("S_sim - rho^(2n)")
     ax.set_ylim(-0.035, 0.035)
-    ax.legend(loc="upper left", fontsize=7.8)
+    ax.legend(loc="upper left", fontsize=8.8)
 
     ax = axes[2]
     ax.plot(years, r_mid["pair_theo_rho_2n"], color="black", lw=1.4, ls="--", label="Expected decay rho^(2n)")
@@ -234,7 +236,7 @@ def plot_fig3_verification(verif: dict[str, Any], out_path: Path) -> None:
     ax.set_xlabel("Time (years)")
     ax.set_ylabel("Average lexical similarity S_AB")
     ax.set_ylim(0.15, 1.03)
-    ax.legend(loc="lower left", fontsize=7.8)
+    ax.legend(loc="lower left", fontsize=8.8)
 
     fig.tight_layout()
     fig.savefig(out_path)
@@ -309,7 +311,7 @@ def plot_fig4a_case1(c1: dict[str, Any], out_path: Path) -> None:
         ax1.plot([tb, tb], [ev["p_post"], ev["c_init"]], color=col_c, ls=":", lw=1.1, alpha=0.8)
         ax1.scatter([tb], [ev["p_pre"]], facecolor="white", edgecolor=col_p, lw=1.3, s=30, zorder=6)
         ax1.scatter([tb], [ev["c_init"]], color=col_c, s=22, zorder=6)
-        ax1.text(tb, ev["p_pre"] + 22_000, f"Yr {int(tb)}", ha="center", va="bottom", fontsize=7.6)
+        ax1.text(tb, ev["p_pre"] + 22_000, f"Yr {int(tb)}", ha="center", va="bottom", fontsize=8.5)
 
     ax1.yaxis.set_major_formatter(FuncFormatter(_fmt_pop))
     ax1.set_ylim(0, max(660_000, float(np.nanmax(pop_arr))) * 1.24)
@@ -317,7 +319,7 @@ def plot_fig4a_case1(c1: dict[str, Any], out_path: Path) -> None:
     ax1.set_title("Speaker Populations and Language Splits")
     ax1.set_xlabel("Time (years)")
     ax1.set_ylabel("Number of speakers P_i")
-    ax1.legend(fontsize=7.6, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.17))
+    ax1.legend(fontsize=8.5, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.17))
 
     ax2 = fig.add_subplot(1, 3, 2)
     ax2.axhspan(0.55, 0.78, color="C2", alpha=0.14, label="IE-CoR sister range (0.55-0.78)")
@@ -344,7 +346,7 @@ def plot_fig4a_case1(c1: dict[str, Any], out_path: Path) -> None:
     ax2.set_title("Word Similarity Compared to Proto")
     ax2.set_xlabel("Time (years)")
     ax2.set_ylabel("Average lexical similarity S_ij")
-    ax2.legend(fontsize=7.5, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.17))
+    ax2.legend(fontsize=8.5, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.17))
 
     ax3 = fig.add_subplot(1, 3, 3, projection="3d")
     _draw_sphere_panel(ax3, times, w0_arr, names, c1["rep_branch_events"], "Word-0 Movement on 3D Unit Sphere")
@@ -377,7 +379,7 @@ def plot_fig4b_case2(c2: dict[str, Any], out_path: Path) -> None:
     ax.set_xlabel("Time since split (years)")
     ax.set_ylabel("Similarity to ancestor")
     ax.set_ylim(0.35, 1.03)
-    ax.legend(loc="lower left", fontsize=7.8)
+    ax.legend(loc="lower left", fontsize=8.6)
 
     ax = axes[1]
     iyrs = np.array(c2["indo_aryan_years"])
@@ -399,7 +401,7 @@ def plot_fig4b_case2(c2: dict[str, Any], out_path: Path) -> None:
     ax.set_xlabel("Time since Early Vedic (years)")
     ax.set_ylabel("Similarity to ancestor")
     ax.set_ylim(0.10, 1.03)
-    ax.legend(loc="lower left", fontsize=7.6)
+    ax.legend(loc="lower left", fontsize=8.5)
 
     ax = axes[2]
     ax.plot([0.22, 0.80], [0.22, 0.80], color="black", ls="--", lw=1.2, label="y = x")
@@ -415,7 +417,7 @@ def plot_fig4b_case2(c2: dict[str, Any], out_path: Path) -> None:
     ax.set_ylabel("Simulated similarity (50-seed mean)")
     ax.set_xlim(0.22, 0.80)
     ax.set_ylim(0.22, 0.80)
-    ax.legend(loc="upper left", fontsize=7.8)
+    ax.legend(loc="upper left", fontsize=8.6)
 
     fig.tight_layout()
     fig.savefig(out_path)
@@ -444,7 +446,7 @@ def plot_fig4c_case3(c3: dict[str, Any], out_path: Path) -> None:
     ax1.set_title("Speaker Populations (Rome, Gaul, Dacia)")
     ax1.set_xlabel("Time since split (years)")
     ax1.set_ylabel("Number of speakers P_i")
-    ax1.legend(loc="upper left", fontsize=7.8)
+    ax1.legend(loc="upper left", fontsize=8.6)
 
     ax2 = axes[1]
     pair_specs = [
@@ -462,7 +464,7 @@ def plot_fig4c_case3(c3: dict[str, Any], out_path: Path) -> None:
     ax2.set_title(f"Pairwise Similarity (RMSE = {rom['rmse']:.3f})")
     ax2.set_xlabel("Time since split (years)")
     ax2.set_ylabel("Average lexical similarity S_ij")
-    ax2.legend(loc="lower left", fontsize=7.6)
+    ax2.legend(loc="lower left", fontsize=8.5)
 
     ax3 = axes[2]
     ax3.plot([0.38, 0.95], [0.38, 0.95], color="black", ls="--", lw=1.2, label="y = x")
@@ -477,7 +479,7 @@ def plot_fig4c_case3(c3: dict[str, Any], out_path: Path) -> None:
     ax3.set_title("Simulated vs Real IE-CoR Sister Pairs")
     ax3.set_xlabel("Real IE-CoR similarity")
     ax3.set_ylabel("Simulated similarity (50-seed mean)")
-    ax3.legend(loc="upper left", fontsize=7.6)
+    ax3.legend(loc="upper left", fontsize=8.5)
 
     fig.tight_layout()
     fig.savefig(out_path)
@@ -506,7 +508,7 @@ def plot_fig4d_case4a(c4: dict[str, Any], out_path: Path) -> None:
     ax1.set_title("Speaker Populations Under Contact (a = 1.15)")
     ax1.set_xlabel("Time (years)")
     ax1.set_ylabel("Number of speakers P_i")
-    ax1.legend(fontsize=7.6, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.17))
+    ax1.legend(fontsize=8.5, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.17))
 
     ax2 = fig.add_subplot(1, 3, 2)
     c_val = c4.get("c_ab", 0.00425)
@@ -518,7 +520,7 @@ def plot_fig4d_case4a(c4: dict[str, Any], out_path: Path) -> None:
     ax2.set_title("Word Similarity Lifting Through Borrowing")
     ax2.set_xlabel("Time (years)")
     ax2.set_ylabel("Average lexical similarity S_AB")
-    ax2.legend(fontsize=7.6, ncol=1, loc="upper center", bbox_to_anchor=(0.5, -0.17))
+    ax2.legend(fontsize=8.5, ncol=1, loc="upper center", bbox_to_anchor=(0.5, -0.17))
 
     ax3 = fig.add_subplot(1, 3, 3, projection="3d")
     _draw_sphere_panel(ax3, years, w0_arr, names, c4["rep_branch_events"], "Word-0 Movement on 3D Unit Sphere")
@@ -538,7 +540,7 @@ def plot_fig4e_census_holdout(val: dict[str, Any], out_path: Path) -> None:
     panels = [
         ("wales_welsh_english", "ONS Wales: Welsh Share", True),
         ("sutherland_gaelic_english", "Sutherland: Gaelic Share", False),
-        ("canada_french_english", "Statistics Canada: French Share", False),
+        ("canada_french_english", "Canada: French Share", False),
         ("switzerland_french_german", "Swiss BFS: French Share <= 2000", False),
         ("pakistan_punjabi_urdu", "Pakistan PBS: Urdu Share", False),
     ]
@@ -590,31 +592,33 @@ def plot_fig4e_census_holdout(val: dict[str, Any], out_path: Path) -> None:
         ax.set_title(f"{label_base} (a = {fit['a']:.2f}, RMSE = {hm['rmse_share_pp']:.2f} pp)")
         ax.set_xlabel("Census year")
         ax.set_ylabel("Speaker share")
-        ax.legend(fontsize=7.2, ncol=2, loc="upper right")
+        ax.legend(fontsize=8.2, ncol=2, loc="upper right")
 
     ax = axes[1, 2]
     short_labels = ["Wales", "Sutherland", "Canada", "Swiss", "Pakistan"]
     case_keys = [p[0] for p in panels]
     x = np.arange(len(case_keys))
-    w = 0.25
-    r0 = [ablations[k]["variants"]["no_switching"]["holdout_metrics"]["rmse_share_pp"] for k in case_keys]
+    w = 0.20
+    r_last = [ablations[k]["variants"]["coupled"]["naive_baselines"]["last_cal_rmse_pp"] for k in case_keys]
+    r_lin = [ablations[k]["variants"]["coupled"]["naive_baselines"]["linear_trend_rmse_pp"] for k in case_keys]
     ru = [ablations[k]["variants"]["uncoupled"]["holdout_metrics"]["rmse_share_pp"] for k in case_keys]
     rc = [ablations[k]["variants"]["coupled"]["holdout_metrics"]["rmse_share_pp"] for k in case_keys]
 
-    ax.bar(x - w, r0, width=w, color="0.65", label="No switching (c = 0)")
-    ax.bar(x, ru, width=w, color="C1", label="Uncoupled (gamma = 1)")
-    ax.bar(x + w, rc, width=w, color="C0", label="Coupled (1 + S_AB)")
+    ax.bar(x - 1.5 * w, r_last, width=w, color="0.65", label="Last cal value")
+    ax.bar(x - 0.5 * w, r_lin, width=w, color="C2", label="Linear trend")
+    ax.bar(x + 0.5 * w, ru, width=w, color="C1", label="Uncoupled (gamma = 1)")
+    ax.bar(x + 1.5 * w, rc, width=w, color="C0", label="Coupled (1 + S_AB)")
     ax.set_xticks(x)
     ax.set_xticklabels(short_labels)
-    max_bar = float(max(max(r0), max(ru), max(rc), 1.0))
-    ax.set_ylim(0.0, max_bar * 1.32)
+    max_bar = float(max(max(r_last), max(r_lin), max(ru), max(rc), 1.0))
+    ax.set_ylim(0.0, max_bar * 1.28)
     ax.set_ylabel("Held-out RMSE (pp)")
     ax.set_title(
-        f"Holdout Error Across Variants\n"
+        f"Holdout Error vs Baselines\n"
         f"(Cross-pair: 1+S_AB = {p5['mean_holdout_rmse_coupled_pp']:.2f} vs {p5['mean_holdout_rmse_uncoupled_pp']:.2f} pp)",
-        fontsize=9.6,
+        fontsize=10.6,
     )
-    ax.legend(fontsize=7.8, loc="upper right")
+    ax.legend(fontsize=8.5, loc="upper right")
 
     fig.tight_layout()
     fig.savefig(out_path)
@@ -635,7 +639,7 @@ def plot_fig4f_case5_shocks(c5: dict[str, Any], out_path: Path) -> None:
     ax.set_title("Plague Death-Rate Spikes (541 & 1346 CE)")
     ax.set_xlabel("Calendar year (CE)")
     ax.set_ylabel("Total speakers")
-    ax.legend(loc="upper left", fontsize=7.4)
+    ax.legend(loc="upper left", fontsize=8.4)
 
     ax = axes[1]
     tr = c5["trade"]
@@ -648,7 +652,7 @@ def plot_fig4f_case5_shocks(c5: dict[str, Any], out_path: Path) -> None:
     ax.set_title("Trade Cutoff vs New Trade Route")
     ax.set_xlabel("Time (years)")
     ax.set_ylabel("Average lexical similarity S_AB")
-    ax.legend(loc="lower left", fontsize=7.6)
+    ax.legend(loc="lower left", fontsize=8.5)
 
     ax = axes[2]
     wp = c5["welsh_policy"]
@@ -665,7 +669,7 @@ def plot_fig4f_case5_shocks(c5: dict[str, Any], out_path: Path) -> None:
         wp["with_policy_mean"],
         color="C2",
         lw=1.9,
-        label=f"Higher prestige after 1981 (RMSE = {wp['post_rmse_with_policy_pp']:.2f} pp)",
+        label=f"Post-hoc 1981 prestige fit (RMSE = {wp['post_rmse_with_policy_pp']:.2f} pp)",
     )
     ax.scatter(wp["years"], wp["obs_share_a"], color="black", s=26, zorder=6, label="ONS Wales census")
     ax.axvline(1981, color="C2", ls=":", lw=1.1)
@@ -673,7 +677,7 @@ def plot_fig4f_case5_shocks(c5: dict[str, Any], out_path: Path) -> None:
     ax.set_title("1981 Welsh Policy Prestige Shift")
     ax.set_xlabel("Census year")
     ax.set_ylabel("Welsh speaker share")
-    ax.legend(loc="upper right", fontsize=7.4)
+    ax.legend(loc="upper right", fontsize=8.2)
 
     fig.tight_layout()
     fig.savefig(out_path)
@@ -681,8 +685,8 @@ def plot_fig4f_case5_shocks(c5: dict[str, Any], out_path: Path) -> None:
 
 
 def plot_fig5_sensitivity(sens: dict[str, Any], out_path: Path) -> None:
-    """Parameter sensitivity sweeps across a, c, s_A, m/(b-d), d, and output ranges."""
-    fig, axes = plt.subplots(2, 3, figsize=(15.4, 8.6))
+    """Parameter sensitivity sweeps across a, c, s_A, rho, lam, beta_pull, m/(b-d), d, and ranges."""
+    fig, axes = plt.subplots(3, 3, figsize=(15.6, 11.4))
 
     ax = axes[0, 0]
     va = sens["volatility_a"]["rows"]
@@ -697,7 +701,7 @@ def plot_fig5_sensitivity(sens: dict[str, Any], out_path: Path) -> None:
     ax.set_title("Volatility Exponent a")
     ax.set_xlabel("Exponent a")
     ax.set_ylabel("Final minority share f_B")
-    ax.legend(loc="upper right", fontsize=7.8)
+    ax.legend(loc="upper right", fontsize=8.6)
 
     ax = axes[0, 1]
     cc = sens["contact_c"]["rows"]
@@ -714,7 +718,7 @@ def plot_fig5_sensitivity(sens: dict[str, Any], out_path: Path) -> None:
     ax.set_ylabel("Final similarity S_AB", color="C1")
     ax2.set_ylabel("Minority share f_B", color="C0")
     lines = ax.get_lines() + ax2.get_lines()
-    ax.legend(lines, [l.get_label() for l in lines], loc="center right", fontsize=7.8)
+    ax.legend(lines, [l.get_label() for l in lines], loc="center right", fontsize=8.6)
 
     ax = axes[0, 2]
     ps = sens["prestige_sA"]["rows"]
@@ -732,9 +736,71 @@ def plot_fig5_sensitivity(sens: dict[str, Any], out_path: Path) -> None:
     ax.set_title("Language Prestige s_A (s_B = 1 - s_A)")
     ax.set_xlabel("Prestige s_A")
     ax.set_ylabel("Final Language B share f_B")
-    ax.legend(loc="upper right", fontsize=7.8)
+    ax.legend(loc="upper right", fontsize=8.6)
 
-    ax = axes[1, 0]
+    def _plot_twin_sweep(
+        ax_main: Any,
+        rows_data: list[dict[str, Any]],
+        x_key: str,
+        title: str,
+        xlabel: str,
+        leg_loc: str = "best",
+    ) -> None:
+        x_vals = [r[x_key] for r in rows_data]
+        ax_main.plot(
+            x_vals,
+            [r["sim_ab_ci95"]["mean"] for r in rows_data],
+            color="C1",
+            marker="s",
+            lw=1.9,
+            label="Similarity S_AB",
+        )
+        ax_r = ax_main.twinx()
+        ax_r.grid(False)
+        ax_r.plot(
+            x_vals,
+            [r["minority_share_ci95"]["mean"] for r in rows_data],
+            color="C0",
+            marker="o",
+            ls="--",
+            lw=1.8,
+            label="Minority share f_B",
+        )
+        ax_r.yaxis.set_major_formatter(FuncFormatter(lambda v, _p=None: f"{100.0 * v:.1f}%"))
+        ax_r.tick_params(colors="C0")
+        ax_main.set_title(title)
+        ax_main.set_xlabel(xlabel)
+        ax_main.set_ylabel("Final similarity S_AB", color="C1")
+        ax_r.set_ylabel("Minority share f_B", color="C0")
+        lns = ax_main.get_lines() + ax_r.get_lines()
+        ax_main.legend(lns, [l.get_label() for l in lns], loc=leg_loc, fontsize=8.5)
+
+    _plot_twin_sweep(
+        axes[1, 0],
+        sens["retention_rho"]["rows"],
+        "rho",
+        "25-Year Retention Rate rho",
+        "Retention rate rho",
+        leg_loc="center left",
+    )
+    _plot_twin_sweep(
+        axes[1, 1],
+        sens["borrowing_lam"]["rows"],
+        "lam",
+        "Borrowing Coefficient lambda",
+        "Borrowing coefficient lambda",
+        leg_loc="center right",
+    )
+    _plot_twin_sweep(
+        axes[1, 2],
+        sens["pull_beta"]["rows"],
+        "beta_pull",
+        "Gradual Pull beta_pull",
+        "Pull scaling factor beta_pull",
+        leg_loc="center right",
+    )
+
+    ax = axes[2, 0]
     mr = sens["migration_ratio"]["rows"]
     xs = [r["ratio_m_over_bd"] for r in mr]
     ys = [r["parent_ratio_ci95"]["mean"] for r in mr]
@@ -744,9 +810,9 @@ def plot_fig5_sensitivity(sens: dict[str, Any], out_path: Path) -> None:
     ax.set_title("Migration Relative to Growth m / (b - d)")
     ax.set_xlabel("Ratio m / (b - d)")
     ax.set_ylabel("Parent speaker ratio P(2000) / P(0)")
-    ax.legend(loc="upper right", fontsize=7.8)
+    ax.legend(loc="upper right", fontsize=8.6)
 
-    ax = axes[1, 1]
+    ax = axes[2, 1]
     dd = sens["dimension_d"]["rows"]
     ds = [r["dim"] for r in dd]
     ax.errorbar(
@@ -769,9 +835,9 @@ def plot_fig5_sensitivity(sens: dict[str, Any], out_path: Path) -> None:
     ax.set_xlabel("Dimension d (log scale)")
     ax.set_ylabel("Average lexical similarity")
     ax.set_ylim(0.0, 0.40)
-    ax.legend(loc="center right", fontsize=7.6)
+    ax.legend(loc="center right", fontsize=8.5)
 
-    ax = axes[1, 2]
+    ax = axes[2, 2]
     tor = sens["tornado"][::-1]
     y_pos = np.arange(len(tor))
     d_share = [t["delta_minority_share"] for t in tor]
@@ -782,7 +848,7 @@ def plot_fig5_sensitivity(sens: dict[str, Any], out_path: Path) -> None:
     ax.set_yticklabels([t["parameter"].replace("\n", " ") for t in tor])
     ax.set_title("Output Range Across Parameter Sweeps")
     ax.set_xlabel("Total range in mean output")
-    ax.legend(loc="lower right", fontsize=7.6)
+    ax.legend(loc="lower right", fontsize=8.5)
 
     fig.tight_layout()
     fig.savefig(out_path)
@@ -803,7 +869,7 @@ def plot_fig6_anomalies(anom: dict[str, Any], out_path: Path) -> None:
     ax.set_title("(a) Parent Population Drainage When m > b - d")
     ax.set_xlabel("Time (years)")
     ax.set_ylabel("Parent speaker count")
-    ax.legend(loc="upper left", fontsize=8.0)
+    ax.legend(loc="upper left", fontsize=8.8)
 
     ax = axes[0, 1]
     bp = anom["borrowing_plateau"]
@@ -814,7 +880,7 @@ def plot_fig6_anomalies(anom: dict[str, Any], out_path: Path) -> None:
     ax.set_title("(b) Borrowing Stabilisation vs Isolated Decay")
     ax.set_xlabel("Time (years)")
     ax.set_ylabel("Average lexical similarity S_AB")
-    ax.legend(loc="upper right", fontsize=8.0)
+    ax.legend(loc="upper right", fontsize=8.8)
 
     ax = axes[1, 0]
     nf = anom["noise_floor_vs_d"]
@@ -828,7 +894,7 @@ def plot_fig6_anomalies(anom: dict[str, Any], out_path: Path) -> None:
     ax.set_title("(c) Random Similarity Noise Floor vs Dimension d")
     ax.set_xlabel("Dimension d (log scale)")
     ax.set_ylabel("Mean similarity S_AB (unrelated)")
-    ax.legend(loc="upper right", fontsize=8.0)
+    ax.legend(loc="upper right", fontsize=8.8)
 
     ax = axes[1, 1]
     wr = anom["wales_post_policy_residuals"]
@@ -848,14 +914,14 @@ def plot_fig6_anomalies(anom: dict[str, Any], out_path: Path) -> None:
             ha="center",
             va="center",
             arrowprops=dict(arrowstyle="->", color="black", lw=0.9),
-            fontsize=7.8,
+            fontsize=8.5,
         )
         legend_handles = [
             Patch(facecolor="C0", alpha=0.88, label="Calibration (1891-1951)"),
             Patch(facecolor="C1", alpha=0.88, label="Held-out (1961-1981)"),
             Patch(facecolor="C3", alpha=0.88, label="Post-1981 policy years"),
         ]
-        ax.legend(handles=legend_handles, loc="upper right", fontsize=7.8)
+        ax.legend(handles=legend_handles, loc="upper right", fontsize=8.5)
     ax.set_title("(d) ONS Wales Residuals Under Constant Prestige")
     ax.set_xlabel("Census year")
     ax.set_ylabel("Simulated - observed (pp)")

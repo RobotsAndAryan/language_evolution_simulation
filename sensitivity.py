@@ -94,6 +94,107 @@ def _sweep_contact_c(n_seeds: int) -> dict[str, Any]:
     return {"values": c_vals, "rows": rows}
 
 
+def _sweep_retention_rho(n_seeds: int) -> dict[str, Any]:
+    rho_vals = [0.985, 0.988, 0.9905, 0.9913, 0.9938, 0.996]
+    rows = []
+    for rho in rho_vals:
+        fb_end = []
+        s_end = []
+        for s in range(n_seeds):
+            sim = LanguageSimulation(
+                names=["LangA", "LangB"],
+                pops=[1_000_000.0, 900_000.0],
+                birth_rates=[0.035, 0.035],
+                death_rates=[0.035, 0.035],
+                statuses=[0.62, 0.38],
+                C_matrix=[[0.0, 0.00425], [0.00425, 0.0]],
+                shared_root=True,
+                rho=rho,
+                a=1.10,
+                lam=0.055,
+                beta_pull=0.028,
+                P_split=1e18,
+                seed=s,
+            ).run(total_years=2000.0, dt=25.0)
+            tot = max(float(np.sum(sim.p)), 1e-12)
+            fb_end.append(float(sim.p[1] / tot))
+            s_end.append(float(sim.sim_history[-1][0, 1]))
+        rows.append({
+            "rho": float(rho),
+            "minority_share_ci95": compute_ci95(fb_end),
+            "sim_ab_ci95": compute_ci95(s_end),
+        })
+    return {"values": rho_vals, "rows": rows}
+
+
+def _sweep_borrowing_lam(n_seeds: int) -> dict[str, Any]:
+    lam_vals = [0.0, 0.015, 0.055, 0.120, 0.220, 0.350]
+    rows = []
+    for lam in lam_vals:
+        fb_end = []
+        s_end = []
+        for s in range(n_seeds):
+            sim = LanguageSimulation(
+                names=["LangA", "LangB"],
+                pops=[1_000_000.0, 900_000.0],
+                birth_rates=[0.035, 0.035],
+                death_rates=[0.035, 0.035],
+                statuses=[0.62, 0.38],
+                C_matrix=[[0.0, 0.00425], [0.00425, 0.0]],
+                shared_root=False,
+                initial_similarity=0.0,
+                rho=0.991027,
+                a=1.10,
+                lam=lam,
+                beta_pull=0.028,
+                P_split=1e18,
+                seed=s,
+            ).run(total_years=2000.0, dt=25.0)
+            tot = max(float(np.sum(sim.p)), 1e-12)
+            fb_end.append(float(sim.p[1] / tot))
+            s_end.append(float(sim.sim_history[-1][0, 1]))
+        rows.append({
+            "lam": float(lam),
+            "minority_share_ci95": compute_ci95(fb_end),
+            "sim_ab_ci95": compute_ci95(s_end),
+        })
+    return {"values": lam_vals, "rows": rows}
+
+
+def _sweep_pull_beta(n_seeds: int) -> dict[str, Any]:
+    beta_vals = [0.0, 0.010, 0.028, 0.060, 0.110, 0.180]
+    rows = []
+    for beta in beta_vals:
+        fb_end = []
+        s_end = []
+        for s in range(n_seeds):
+            sim = LanguageSimulation(
+                names=["LangA", "LangB"],
+                pops=[1_000_000.0, 900_000.0],
+                birth_rates=[0.035, 0.035],
+                death_rates=[0.035, 0.035],
+                statuses=[0.62, 0.38],
+                C_matrix=[[0.0, 0.00425], [0.00425, 0.0]],
+                shared_root=False,
+                initial_similarity=0.0,
+                rho=0.991027,
+                a=1.10,
+                lam=0.055,
+                beta_pull=beta,
+                P_split=1e18,
+                seed=s,
+            ).run(total_years=2000.0, dt=25.0)
+            tot = max(float(np.sum(sim.p)), 1e-12)
+            fb_end.append(float(sim.p[1] / tot))
+            s_end.append(float(sim.sim_history[-1][0, 1]))
+        rows.append({
+            "beta_pull": float(beta),
+            "minority_share_ci95": compute_ci95(fb_end),
+            "sim_ab_ci95": compute_ci95(s_end),
+        })
+    return {"values": beta_vals, "rows": rows}
+
+
 def _sweep_prestige_sA(n_seeds: int) -> dict[str, Any]:
     s_vals = [0.35, 0.45, 0.50, 0.55, 0.65, 0.75]
     rows = []
@@ -274,10 +375,13 @@ def _sweep_roman_scale_envelope(n_seeds: int) -> dict[str, Any]:
 
 
 def run_all_sensitivity_sweeps(n_seeds: int = 50) -> dict[str, Any]:
-    """Execute all 6 sensitivity sweeps and rank parameter dominance via Tornado swing."""
+    """Execute all 9 sensitivity sweeps and rank parameter dominance via Tornado swing."""
     va = _sweep_volatility_a(n_seeds)
     cc = _sweep_contact_c(n_seeds)
     ps = _sweep_prestige_sA(n_seeds)
+    rr = _sweep_retention_rho(n_seeds)
+    bl = _sweep_borrowing_lam(n_seeds)
+    pb = _sweep_pull_beta(n_seeds)
     mr = _sweep_migration_ratio(n_seeds)
     dd = _sweep_dimension_d(n_seeds)
     re = _sweep_roman_scale_envelope(n_seeds)
@@ -291,6 +395,9 @@ def run_all_sensitivity_sweeps(n_seeds: int = 50) -> dict[str, Any]:
         {"parameter": "Exponent (a)", "delta_minority_share": _swing(va["rows"], "minority_share_ci95"), "delta_sim_ab": _swing(va["rows"], "sim_ab_ci95")},
         {"parameter": "Prestige (s_A)", "delta_minority_share": _swing(ps["rows"], "minority_share_ci95"), "delta_sim_ab": _swing(ps["rows"], "sim_ab_ci95")},
         {"parameter": "Contact (c)", "delta_minority_share": _swing(cc["rows"], "minority_share_ci95"), "delta_sim_ab": _swing(cc["rows"], "sim_ab_ci95")},
+        {"parameter": "Retention (rho)", "delta_minority_share": _swing(rr["rows"], "minority_share_ci95"), "delta_sim_ab": _swing(rr["rows"], "sim_ab_ci95")},
+        {"parameter": "Borrowing (lam)", "delta_minority_share": _swing(bl["rows"], "minority_share_ci95"), "delta_sim_ab": _swing(bl["rows"], "sim_ab_ci95")},
+        {"parameter": "Gradual pull (beta)", "delta_minority_share": _swing(pb["rows"], "minority_share_ci95"), "delta_sim_ab": _swing(pb["rows"], "sim_ab_ci95")},
         {"parameter": "Dimension (d)", "delta_minority_share": 0.0, "delta_sim_ab": _swing(dd["rows"], "iso_2000yr_ci95")},
         {
             "parameter": "Roman pop. scale",
@@ -305,6 +412,9 @@ def run_all_sensitivity_sweeps(n_seeds: int = 50) -> dict[str, Any]:
         "volatility_a": va,
         "contact_c": cc,
         "prestige_sA": ps,
+        "retention_rho": rr,
+        "borrowing_lam": bl,
+        "pull_beta": pb,
         "migration_ratio": mr,
         "dimension_d": dd,
         "roman_scale_envelope": re,

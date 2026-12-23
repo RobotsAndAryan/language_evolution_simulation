@@ -5,11 +5,11 @@ Case 2: Ancestor to descendant,Latin (2000 yr) and Vedic (3250 yr),"RMSE = 0.021
 "Case 3a: Rome, Gaul and Dacia","a = 0.58, 271 CE cutoff, rho = 0.9938","RMSE = 0.0123, RG = 0.785 > RD = 0.626 > GD = 0.599",Real IE-CoR ordering kept: True
 Case 3b: Indo-Aryan sisters,"5 languages, 1500 yr, rho = 0.9905","RMSE = 0.0451, Spearman r = 0.879",Contact links keep the 10-pair IE-CoR order
 Case 4a: Contact borrowing,"S0 = 0, a = 1.15, c = 0.00425, rho = 0.9910",S_AB = 0.197 vs EN-FR 0.200,"Diff = 0.003; vs c = 0 (0.028) t(49) = +17.46, p = 1.13e-22"
-ONS Wales census (1891-1981),"a = 1.05, s_A = 0.12, c = 0.022","Held-out RMSE = 1.61 pp (uncoupled 1.47, c=0 32.20)",Wrong a = 2.87 pp; vs c = 0 p = 1.04e-106; vs uncoupled p = 1.96e-05
-Sutherland Gaelic census (1881-1971),"a = 1.30, s_A = 0.12, c = 0.055","Held-out RMSE = 2.44 pp (uncoupled 1.92, c=0 55.88)",Wrong a = 6.50 pp; vs c = 0 p = 3.10e-102; vs uncoupled p = 2.13e-10
-Statistics Canada census (1951-2021),"a = 0.91, s_A = 0.37, c = 0.018","Held-out RMSE = 0.42 pp (uncoupled 0.40, c=0 5.62)",Wrong a = 0.74 pp; vs c = 0 p = 6.68e-105; vs uncoupled p = 4.26e-04
-Swiss BFS census (1850-2000),"a = 0.95, s_A = 0.45, c = 0.018","Held-out RMSE = 2.27 pp (uncoupled 2.24, c=0 2.28)",Wrong a = 2.32 pp; vs c = 0 p = 0.0411; vs uncoupled p = 1.73e-04
-Pakistan PBS census (1951-2023),"a = 0.86, s_A = 0.54, c = 0.013","Held-out RMSE = 1.65 pp (uncoupled 1.65, c=0 4.89)",Wrong a = 2.08 pp; vs c = 0 p = 9.95e-149; vs uncoupled p = 0.0020
+ONS Wales census (1891-1981),"a = 1.05, s_A = 0.12, c = 0.022","Held-out RMSE = 1.61 pp (last_cal 7.57, lin 2.90, uncoupled 1.47, c=0 32.20)",Wrong a = 2.87 pp; vs c = 0 p = 1.04e-106; vs uncoupled p = 1.96e-05
+Sutherland Gaelic census (1881-1971),"a = 1.30, s_A = 0.12, c = 0.055","Held-out RMSE = 2.44 pp (last_cal 28.93, lin 5.78, uncoupled 1.92, c=0 55.88)",Wrong a = 6.50 pp; vs c = 0 p = 3.10e-102; vs uncoupled p = 2.13e-10
+Statistics Canada census (1951-2021),"a = 0.91, s_A = 0.37, c = 0.018","Held-out RMSE = 0.42 pp (last_cal 1.46, lin 0.88, uncoupled 0.40, c=0 5.62)",Wrong a = 0.74 pp; vs c = 0 p = 6.68e-105; vs uncoupled p = 4.26e-04
+Swiss BFS census (1850-2000),"a = 0.95, s_A = 0.45, c = 0.018","Held-out RMSE = 2.27 pp (last_cal 1.73, lin 2.37, uncoupled 2.24, c=0 2.28)",Wrong a = 2.32 pp; vs c = 0 p = 0.0411; vs uncoupled p = 1.73e-04
+Pakistan PBS census (1951-2023),"a = 0.86, s_A = 0.54, c = 0.013","Held-out RMSE = 1.65 pp (last_cal 2.63, lin 1.73, uncoupled 1.65, c=0 4.89)",Wrong a = 2.08 pp; vs c = 0 p = 9.95e-149; vs uncoupled p = 0.0020
 Case 4b: Pooled 5-series paired t-tests,N = 50 matched seeds (df = 49),Mean RMSE 1.68 pp vs c = 0 (20.18) and gamma = 1 (1.54),"vs c = 0 t = -859.07, p = 4.97e-104; vs uncoupled t = +6.84, p = 1.18e-08"
 Swiss 4-language census (1850-2000),"DE, FR, IT, RM; a = 0.55",Held-out RMSE = 3.51 pp,All 4 national languages survived: True
 Cross-pair similarity check,"Galicia, Wales, Canada, Finland",1 + S_AB = 8.34 pp vs gamma = 1: 9.30 pp,Lowers mean error: True; vs uncoupled p = 9.54e-85
@@ -17,5 +17,8 @@ Case 5: Historical shock events,"Plagues, 271 CE cutoff, 1981 Welsh policy","Pla
 Sensitivity: Prestige s_A,"s_A in [0.35, 0.75], s_B = 1 - s_A",f_B range = 0.978,Largest effect on final speaker share across sweeps
 Sensitivity: Volatility exponent a,"a in [0.50, 1.60]",f_B range = 0.308,Clear switch from coexistence (a < 1) to minority loss (a > 1)
 Sensitivity: Contact strength c,"c in [0.000, 0.020] yr^-1","f_B range = 0.474, S_AB range = 0.440",Drives both switching speed and how much vocabulary gets borrowed
+Sensitivity: Retention rate rho,"rho in [0.985, 0.996]","f_B range = 0.016, S_AB range = 0.424",Controls long-term drift decay and equilibrium similarity
+Sensitivity: Borrowing coefficient lambda,"lambda in [0.000, 0.350]","f_B range = 0.047, S_AB range = 0.573",Directly lifts cross-language similarity from unrelated starts
+Sensitivity: Gradual pull beta_pull,"beta_pull in [0.000, 0.180]","f_B range = 0.026, S_AB range = 0.286",Smoothly pulls word vectors together under sustained contact
 Sensitivity: Vector dimension d,"d in {3, 5, 10, 25, 50}",Noise floor 0.0238 -> 0.0035,Mean decay stays flat; random noise shrinks as d increases
 Sensitivity: Roman population scale,Scheidel (low) to Harper (high),RMSE range = 0.0133-0.0146,Real IE-CoR order kept at all 3 scales: True

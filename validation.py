@@ -327,6 +327,29 @@ def _evaluate_split_metrics(
     }
 
 
+def _compute_naive_forecast_baselines(
+    cal_rows: list[dict[str, Any]],
+    holdout_rows: list[dict[str, Any]],
+) -> dict[str, float]:
+    """Compute simple non-ODE holdout forecast baselines (in percentage points)."""
+    t_cal = np.array([r["year"] for r in cal_rows], dtype=float)
+    y_cal = np.array([r["share_a"] for r in cal_rows], dtype=float)
+    t_h = np.array([r["year"] for r in holdout_rows], dtype=float)
+    y_h = np.array([r["share_a"] for r in holdout_rows], dtype=float)
+
+    rmse_first = float(100.0 * math.sqrt(np.mean((y_cal[0] - y_h) ** 2)))
+    rmse_last = float(100.0 * math.sqrt(np.mean((y_cal[-1] - y_h) ** 2)))
+    slope, intercept = np.polyfit(t_cal, y_cal, 1)
+    y_lin = np.clip(slope * t_h + intercept, 0.0, 1.0)
+    rmse_lin = float(100.0 * math.sqrt(np.mean((y_lin - y_h) ** 2)))
+
+    return {
+        "first_cal_rmse_pp": rmse_first,
+        "last_cal_rmse_pp": rmse_last,
+        "linear_trend_rmse_pp": rmse_lin,
+    }
+
+
 def _paired_ttest_summary(
     x: Sequence[float] | np.ndarray,
     y: Sequence[float] | np.ndarray,
@@ -516,6 +539,8 @@ def calibrate_census_case(
         "holdout_metrics": _evaluate_split_metrics(holdout_rows, years, share_mat, pop_a_mat),
         "post_policy_metrics": _evaluate_split_metrics(post_rows, years, share_mat, pop_a_mat) if post_rows else None,
     }
+    if holdout_rows:
+        out["naive_baselines"] = _compute_naive_forecast_baselines(cal_rows, holdout_rows)
 
     if coupling_mode == "coupled":
         regime = rows[0]["regime"]

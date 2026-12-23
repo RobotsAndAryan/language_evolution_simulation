@@ -30,6 +30,9 @@ data/_iecor_raw_cache/
 *.synctex.gz
 *.bbl
 *.blg
+*.bcf
+*.run.xml
+/fixed_report.txt
 
 # Early prototype scripts and scratch outputs (repo root only)
 /try.py
@@ -56,3 +59,5 @@ Desktop.ini
 # Local interactive website (never tracked or pushed to GitHub)
 /web/
 .firebase/
+firebase-debug.log*
+firestore-debug.log*
